@@ -10,6 +10,21 @@ Engineering conventions.
 | Lint and format | ESLint, with typescript-eslint, and Prettier |
 | Tests | Vitest, with `@oclif/test` and MSW |
 
+## Code style
+
+| Rule | Enforced by |
+|---|---|
+| Prettier's defaults, with a 100-character line | Prettier |
+| Imports are one block with no blank lines; `@/` across folders, `./` within one | `simple-import-sort` |
+| Named exports only, except where the framework needs a default: oclif's commands export `default` | `import/no-default-export`, with those exceptions |
+| `type`, never `interface`; no `enum`, a union of strings instead; no `any`; no `!` | typescript-eslint |
+| A choice between several cases is a `switch` over a union, checked to be exhaustive (`default: return state satisfies never`); early returns are fine | `switch-exhaustiveness-check` |
+| `async` and `await`, never `.then` chains | `promise/prefer-await-to-then` |
+| A failure is never caught only to hide it; only `LumeCommand` turns errors into what's printed | `no-empty`, and review |
+| Booleans read as questions (`isSaving`, `canEdit`) | Review |
+| Comments only for what the code doesn't already say (see the Engineering conventions): in practice, almost none | Review |
+| Code a reader follows top to bottom on first read: plain types written out, not derived; one job per file | Review |
+
 ## Rules lint enforces
 
 - Every command extends `LumeCommand`.
