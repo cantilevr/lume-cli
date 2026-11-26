@@ -31,8 +31,8 @@ response: `{"account", "created", "products"}`.
 | Code | Flag | Sentence |
 |---|---|---|
 | `email.invalid` | `--email` | Not a valid email address. |
-| `identity.person.name_too_long` | `--owner-name` | Over 80 characters. |
-| `identity.person.name_required` | `--owner-name` | Required, since this person is new to lume. |
+| `identity.person.name.too_long` | `--owner-name` | Over 80 characters. |
+| `identity.person.name.required` | `--owner-name` | Required, since this person is new to lume. |
 | `language.invalid` | `--language` | Must be pt or en. |
 | `account.name.too_long` | `--account-name` | Over 80 characters. |
 | `account.name.required` | `--account-name` | Required, since this email owns no account yet. |
