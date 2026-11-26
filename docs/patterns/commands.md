@@ -1,0 +1,88 @@
+# Commands
+
+How a command is named, what it takes, and how its code is laid out.
+
+## Names and flags
+
+- The tool is `lume`. A command is the thing it acts on, then the action: `lume products on`,
+  `lume accounts list`. `lume invite` stands alone, as the one command that creates an account and a
+  person.
+- Every input is a flag; there are no positional arguments and no prompts.
+- A flag says what it names: `--owner-name` and `--account-name`, never a bare `--name`.
+- A list is one flag with commas, the same everywhere: `--products cellar,menu`.
+- An account is named by its id, `--account <uuid>`. `lume invite` and `lume accounts list` print it.
+- A default is the API's default: `--language` is `pt` when left out.
+- Every command takes `--json` and `--help`, and its help has at least one example.
+
+## The code
+
+```
+src/
+  commands/                 one file per command, where oclif finds them
+    invite.ts
+    products/on.ts
+    products/off.ts
+    accounts/list.ts
+  lume-command.ts           LumeCommand, the base every command extends
+  api/
+    config.ts               LUME_API_KEY, LUME_API_URL, the production address
+    client.ts               the admin client, made from the config
+  output/
+    table.ts                the tables
+    errors.ts               code to sentence, field to flag, and the exit code for each failure
+```
+
+```mermaid
+classDiagram
+  class Command {
+    <<oclif>>
+    +init()
+    +catch(error)
+    +run()
+  }
+  class LumeCommand {
+    <<abstract>>
+    +enableJsonFlag$ true
+    #AdminClient api
+    +init()
+    +catch(error)
+  }
+  class ProductsOn {
+    +description$
+    +examples$
+    +flags$
+    +run() List~ProductResult~
+  }
+  Command <|-- LumeCommand
+  LumeCommand <|-- ProductsOn
+  LumeCommand ..> AdminClient
+  LumeCommand ..> Failure
+```
+
+- `LumeCommand.init` reads the configuration, says which address it's calling when it isn't
+  production, and makes the client, as `this.api`.
+- `LumeCommand.catch` turns whatever a command throws into a `Failure`: its sentence or problem JSON on
+  stderr, the trace line, and its exit code (see `output.md`).
+- `--json` is oclif's own flag. `run` returns the command's result, which oclif prints under `--json`;
+  otherwise the command prints its human form.
+- A command holds its flags, its examples, its calls and how its success reads. It never catches an
+  error, sets an exit code, or writes to stdout or stderr except through `this.log`.
+
+```ts
+export default class ProductsOn extends LumeCommand {
+  static description = 'Turn products on for an account'
+  static examples = ['<%= config.bin %> products on --account 0193... --products cellar,menu']
+  static flags = { account: accountFlag(), products: productsFlag() }
+
+  async run() {
+    const { flags } = await this.parse(ProductsOn)
+    const done = []
+    for (const product of flags.products) {
+      await this.api.turnProductOn(flags.account, product)
+      this.log(`${product} on for ${flags.account}`)
+      done.push({ product, on: true })
+    }
+    return done
+  }
+}
+```
