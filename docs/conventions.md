@@ -14,6 +14,7 @@ Engineering conventions.
 
 | Rule | Enforced by |
 |---|---|
+| A command or function reads as a recipe: the steps it takes, each a well-named function that holds the work, when that reads better than the work written out | Review |
 | Prettier's defaults, with a 100-character line | Prettier |
 | Imports are one block with no blank lines; `@/` across folders, `./` within one | `simple-import-sort` |
 | Named exports only, except where the framework needs a default: oclif's commands export `default` | `import/no-default-export`, with those exceptions |
