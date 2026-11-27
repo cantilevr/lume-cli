@@ -19,7 +19,8 @@ What a command prints when it works, when it doesn't, and the exit code that say
   Each command's doc lists the codes it can meet and their sentences.
 - A field error names the flag that was typed, not the API's field: `--owner-name: over 80
   characters`.
-- A code the map doesn't have yet is printed with the API's `title`.
+- Every code the admin client lists has a sentence, which a test checks (see `testing.md`). Only an
+  API newer than the tool can answer a code the map lacks; that one is printed with the API's `title`.
 - An error from the API ends with `Trace: <Lume-Trace-Id>`, to find it in Grafana.
 - With `--json`, the API's problem response goes to stderr as it came. A failure the tool finds itself
   takes the same shape, `{"code", "title"}`, with a code starting `cli.`.
@@ -49,3 +50,14 @@ Trace: 4bf92f3577b34da6a3ce929d0e0e4736
 | `server.unavailable` | 3 | The API is starting or stopping. Try again in a minute. |
 | `auth.required` | 1 | The API refused the key. Check LUME_API_KEY. |
 | `request.invalid` | 1 | Each field's sentence, one per line |
+| `request.malformed`, `request.idempotency_key.missing`, `request.idempotency_key.invalid`, `command.id_reused` | 1 | The tool sent a request the API couldn't accept. Run it again; if it keeps happening, report it with the trace. |
+| `request.route_unknown`, `request.method_not_allowed`, `request.unsupported_type` | 1 | This lume-cli doesn't match the API. Upgrade it: `npm i -g @cantilevr/lume-cli`. |
+| `access.denied` | 1 | The admin key can't do that. Check LUME_API_KEY. |
+| `product.off` | 1 | That account doesn't have the product on. Turn it on with `lume products on`. |
+| `conflict.stale` | 1 | It changed while this ran. Run it again. |
+| `command.in_progress` | 1 | The same command is still running. Wait a minute, then run it again. |
+| `command.already_done` | 1 | It was done, but its answer was lost. Check with `lume accounts list`. |
+
+A field's code is `<flag>: <what's wrong>`, the same for every command: `email.required` is
+`--email: required`, `email.too_long` is `--email: over 254 characters`, `email.invalid` is `--email: not
+a valid address`. Each command's doc lists the rest.
