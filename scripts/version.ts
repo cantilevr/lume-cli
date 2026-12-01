@@ -2,9 +2,11 @@ import { readFileSync } from "node:fs";
 
 type Bump = "major" | "minor" | "patch";
 
-type Flag = { required?: boolean };
+type Flag = { char?: string; aliases?: string[]; charAliases?: string[]; required?: boolean };
 
-type Manifest = { commands: Record<string, { flags: Record<string, Flag> }> };
+type Command = { aliases?: string[]; hiddenAliases?: string[]; flags: Record<string, Flag> };
+
+type Manifest = { commands: Record<string, Command> };
 
 type PackageJson = {
   dependencies?: Record<string, string>;
@@ -46,45 +48,74 @@ function first(): Next {
   return { version: "0.1.0", bump: "first", reason: "no earlier release" };
 }
 
-function following(tag: string, ...changes: (Change | undefined)[]): Next {
-  const change = largest(changes.filter((c) => c !== undefined));
+function following(tag: string, manifest: Change | undefined, client: Change | undefined): Next {
+  const change = largest([manifest, client].filter((c) => c !== undefined));
   return { version: bumped(tag, change.bump), bump: change.bump, reason: change.reason };
 }
 
 function largest(changes: Change[]): Change {
   const [top] = changes.toSorted((a, b) => rank[b.bump] - rank[a.bump]);
-  if (top === undefined) return { bump: "patch", reason: "no change to the commands" };
+  if (top === undefined) return { bump: "patch", reason: "no command or flag added or removed" };
   const reasons = changes.filter((c) => c.bump === top.bump).map((c) => c.reason);
   return { bump: top.bump, reason: reasons.join("; ") };
 }
 
 function manifestChange(current: Manifest, latest: Manifest): Change | undefined {
-  const breaking: string[] = [];
-  const added: string[] = [];
-  for (const [id, command] of Object.entries(latest.commands)) {
-    const now = current.commands[id];
-    if (now === undefined) {
-      breaking.push(`${id} removed`);
-      continue;
-    }
-    for (const name of Object.keys(command.flags)) {
-      if (now.flags[name] === undefined) breaking.push(`${id} --${name} removed`);
-    }
-    for (const [name, flag] of Object.entries(now.flags)) {
-      const before = command.flags[name];
-      if (flag.required === true && before?.required !== true) {
-        breaking.push(`${id} --${name} required`);
-      } else if (before === undefined) {
-        added.push(`${id} --${name} added`);
-      }
-    }
-  }
-  for (const id of Object.keys(current.commands)) {
-    if (latest.commands[id] === undefined) added.push(`${id} added`);
-  }
+  const commands = differences(commandNames(latest), commandNames(current));
+  const shared = Object.keys(current.commands).filter((id) => id in latest.commands);
+  const flags = shared.map((id) =>
+    differences(flagNames(id, latest.commands[id]), flagNames(id, current.commands[id])),
+  );
+  const required = shared.flatMap((id) =>
+    newlyRequired(id, latest.commands[id], current.commands[id]),
+  );
+  const breaking = [
+    ...[...commands.removed, ...flags.flatMap((f) => f.removed)].map((n) => `${n} removed`),
+    ...required.map((n) => `${n} required`),
+  ];
+  const added = [...commands.added, ...flags.flatMap((f) => f.added)].map((n) => `${n} added`);
   if (breaking.length > 0) return { bump: "major", reason: breaking.join(", ") };
   if (added.length > 0) return { bump: "minor", reason: added.join(", ") };
   return undefined;
+}
+
+function commandNames(manifest: Manifest): string[] {
+  return Object.entries(manifest.commands).flatMap(([id, command]) =>
+    [id, ...(command.aliases ?? []), ...(command.hiddenAliases ?? [])].map(typed),
+  );
+}
+
+function flagNames(id: string, command: Command | undefined): string[] {
+  return Object.entries(command?.flags ?? {}).flatMap(([name, flag]) =>
+    [
+      `--${name}`,
+      ...(flag.aliases ?? []).map((alias) => `--${alias}`),
+      ...[flag.char, ...(flag.charAliases ?? [])]
+        .filter((char) => char !== undefined)
+        .map((char) => `-${char}`),
+    ].map((flagName) => `${typed(id)} ${flagName}`),
+  );
+}
+
+function newlyRequired(
+  id: string,
+  before: Command | undefined,
+  after: Command | undefined,
+): string[] {
+  return Object.entries(after?.flags ?? {})
+    .filter(([name, flag]) => flag.required === true && before?.flags[name]?.required !== true)
+    .map(([name]) => `${typed(id)} --${name}`);
+}
+
+function differences(before: string[], after: string[]): { removed: string[]; added: string[] } {
+  return {
+    removed: before.filter((name) => !after.includes(name)),
+    added: after.filter((name) => !before.includes(name)),
+  };
+}
+
+function typed(id: string): string {
+  return id.replaceAll(":", " ");
 }
 
 function adminClientChange(current: PackageJson, latest: PackageJson): Change | undefined {

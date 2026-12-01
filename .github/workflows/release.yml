@@ -33,7 +33,12 @@ jobs:
           NODE_AUTH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.next.outputs.version }}
         run: |
+          if [ -n "$(npm view "@cantilevr/lume-cli@$VERSION" version 2>/dev/null)" ]; then
+            echo "@cantilevr/lume-cli@$VERSION is already published"
+            exit 0
+          fi
           npm pkg set version="$VERSION"
+          pnpm build
           pnpm exec oclif manifest
           pnpm publish --no-git-checks
       - name: Release

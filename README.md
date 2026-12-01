@@ -7,5 +7,13 @@ holds its code and its own docs, under `docs/`.
 ## Setup
 
 After cloning, run `git config core.hooksPath .githooks` once, so commitlint checks every commit
-message, and `pnpm install`. Installing `@cantilevr/lume-cli` (`npm i -g @cantilevr/lume-cli`) needs a
-token with `read:packages` for `npm.pkg.github.com` in your `.npmrc`.
+message, and `pnpm install`. Don't keep an `oclif.manifest.json`: only CI writes it, and a local one
+hides every command added since.
+
+Installing the tool (`npm i -g @cantilevr/lume-cli`) needs a token with `read:packages` in your
+`.npmrc`:
+
+```
+@cantilevr:registry=https://npm.pkg.github.com
+//npm.pkg.github.com/:_authToken=<token>
+```

@@ -48,17 +48,18 @@ The first and the last are lume's own rules, in `eslint/lume-plugin.ts`; the fir
 | `renovate config` | Pull requests that change `renovate.json` | `renovate-config-validator --strict` |
 | `report task status` | Pull requests opened, ready for review and closed | Moves the task (see `lume-backlog`'s Development lifecycle) |
 
-Every pull request merges only when `check` and `commitlint` pass.
+Every pull request merges only when `check`, `commitlint` and `version` pass.
 
 ### The next version
 
-oclif writes `oclif.manifest.json`: every command and its flags. `scripts/version.ts`, through
+oclif writes `oclif.manifest.json`: every command and its flags. Only CI writes it: oclif reads a local one
+in place of `dist/commands`, so it would hide every command added since. `scripts/version.ts`, through
 `.github/actions/version`, compares it and `package.json` with the files stored on the latest GitHub
 release, and takes the larger of two bumps, and at least a patch:
 
 | Compared | Major | Minor |
 |---|---|---|
-| The manifest | A command or flag removed or renamed, or a flag made required (a new required flag too) | A command or flag added |
+| The manifest | A name removed or renamed (a command, a command's alias, a flag, a flag's alias or short form), or a flag made required (a new required flag too) | A name added |
 | `@cantilevr/lume-api-admin-client` in `package.json`, when the pull request upgrades it | Its major version changed | Its minor version changed |
 
 With no release yet, the version is 0.1.0. Arguments, flag types and defaults aren't compared: every
