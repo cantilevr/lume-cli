@@ -1,0 +1,65 @@
+{
+  "name": "@cantilevr/lume-cli",
+  "version": "0.0.0",
+  "description": "lume's internal command-line tool",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cantilevr/lume-cli.git"
+  },
+  "bin": {
+    "lume": "./bin/run.js"
+  },
+  "files": [
+    "bin",
+    "dist",
+    "oclif.manifest.json"
+  ],
+  "imports": {
+    "#/*.js": {
+      "types": "./src/*.ts",
+      "development": "./src/*.ts",
+      "default": "./dist/*.js"
+    }
+  },
+  "oclif": {
+    "bin": "lume",
+    "dirname": "lume",
+    "commands": "./dist/commands",
+    "topicSeparator": " "
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "typecheck": "tsc"
+  },
+  "packageManager": "pnpm@12.23.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "dependencies": {
+    "@oclif/core": "5.1.12"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@oclif/test": "5.0.3",
+    "@types/estree": "1.0.11",
+    "@types/node": "24.19.4",
+    "@vitest/eslint-plugin": "1.6.28",
+    "eslint": "10.16.0",
+    "eslint-plugin-import-x": "4.18.1",
+    "eslint-plugin-promise": "7.3.0",
+    "eslint-plugin-simple-import-sort": "14.0.0",
+    "prettier": "3.10.1",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0",
+    "vitest": "5.1.2"
+  }
+}

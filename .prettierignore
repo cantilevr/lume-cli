@@ -1,0 +1,4 @@
+dist
+pnpm-lock.yaml
+oclif.manifest.json
+*.md

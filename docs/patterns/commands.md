@@ -29,6 +29,7 @@ src/
     client.ts               the admin client, made from the config
   output/
     table.ts                the tables
+    failure.ts              Failure: a code, its exit code and its sentence
     errors.ts               code to sentence, field to flag, and the exit code for each failure
 ```
 
@@ -61,6 +62,7 @@ classDiagram
 
 - `LumeCommand.init` reads the configuration, says which address it's calling when it isn't
   production, and makes the client, as `this.api`.
+  Until `lume invite` brings the admin client, commands get the configuration as `this.apiConfig`.
 - `LumeCommand.catch` turns whatever a command throws into a `Failure`: its sentence or problem JSON on
   stderr, the trace line, and its exit code (see `output.md`).
 - `--json` is oclif's own flag. `run` returns the command's result, which oclif prints under `--json`;
@@ -70,19 +72,19 @@ classDiagram
 
 ```ts
 export default class ProductsOn extends LumeCommand {
-  static description = 'Turn products on for an account'
-  static examples = ['<%= config.bin %> products on --account 0193... --products cellar,menu']
-  static flags = { account: accountFlag(), products: productsFlag() }
+  static description = "Turn products on for an account";
+  static examples = ["<%= config.bin %> products on --account 0193... --products cellar,menu"];
+  static flags = { account: accountFlag(), products: productsFlag() };
 
   async run() {
-    const { flags } = await this.parse(ProductsOn)
-    const done = []
+    const { flags } = await this.parse(ProductsOn);
+    const done = [];
     for (const product of flags.products) {
-      await this.api.turnProductOn(flags.account, product)
-      this.log(`${product} on for ${flags.account}`)
-      done.push({ product, on: true })
+      await this.api.turnProductOn(flags.account, product);
+      this.log(`${product} on for ${flags.account}`);
+      done.push({ product, on: true });
     }
-    return done
+    return done;
   }
 }
 ```
