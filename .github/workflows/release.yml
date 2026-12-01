@@ -1,0 +1,56 @@
+name: release
+on:
+  pull_request:
+    types: [closed]
+concurrency:
+  group: release
+  cancel-in-progress: false
+permissions:
+  contents: write
+  packages: write
+jobs:
+  release:
+    if: github.event.pull_request.merged && github.base_ref != 'main'
+    runs-on: ubuntu-latest
+    env:
+      SHA: ${{ github.event.pull_request.merge_commit_sha }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha }}
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: package.json
+          cache: pnpm
+          registry-url: https://npm.pkg.github.com
+          scope: "@cantilevr"
+      - run: pnpm install --frozen-lockfile
+      - id: next
+        uses: ./.github/actions/version
+      - name: Publish
+        env:
+          NODE_AUTH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.next.outputs.version }}
+        run: |
+          if [ -n "$(npm view "@cantilevr/lume-cli@$VERSION" version 2>/dev/null)" ]; then
+            echo "@cantilevr/lume-cli@$VERSION is already published"
+            exit 0
+          fi
+          npm pkg set version="$VERSION"
+          pnpm build
+          pnpm exec oclif manifest
+          pnpm publish --no-git-checks
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.next.outputs.version }}
+          BUMP: ${{ steps.next.outputs.bump }}
+          REASON: ${{ steps.next.outputs.reason }}
+          PR: ${{ github.event.pull_request.number }}
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          gh release create "v$VERSION" oclif.manifest.json package.json \
+            --target "$SHA" \
+            --title "v$VERSION" \
+            --notes "#$PR $TITLE ($BUMP: $REASON)"
