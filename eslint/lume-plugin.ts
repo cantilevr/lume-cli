@@ -7,7 +7,8 @@ const extendsLumeCommand: Rule.RuleModule = {
   meta: {
     type: "problem",
     messages: {
-      notLumeCommand: "A command's default export is a class that extends LumeCommand.",
+      notLumeCommand:
+        "A command's default export is a class that extends LumeCommand, imported from #/lume-command.js.",
     },
     schema: [],
   },
@@ -15,10 +16,7 @@ const extendsLumeCommand: Rule.RuleModule = {
     return {
       Program(program) {
         const command = defaultExportedClass(program);
-        if (
-          command?.superClass?.type !== "Identifier" ||
-          command.superClass.name !== "LumeCommand"
-        ) {
+        if (!command || !extendsImportedLumeCommand(command, program)) {
           context.report({ node: command ?? program, messageId: "notLumeCommand" });
         }
       },
@@ -62,9 +60,40 @@ function defaultExportedClass(program: Program): CommandClass | undefined {
     if (declaration.type === "ClassDeclaration" || declaration.type === "ClassExpression") {
       return declaration;
     }
+    if (declaration.type === "Identifier") {
+      return classNamed(program, declaration.name);
+    }
     return undefined;
   }
   return undefined;
+}
+
+function classNamed(program: Program, name: string): CommandClass | undefined {
+  for (const statement of program.body) {
+    if (statement.type === "ClassDeclaration" && statement.id.name === name) {
+      return statement;
+    }
+  }
+  return undefined;
+}
+
+function extendsImportedLumeCommand(command: CommandClass, program: Program): boolean {
+  if (command.superClass?.type !== "Identifier") {
+    return false;
+  }
+  const superClassName = command.superClass.name;
+  return program.body.some(
+    (statement) =>
+      statement.type === "ImportDeclaration" &&
+      statement.source.value === "#/lume-command.js" &&
+      statement.specifiers.some(
+        (specifier) =>
+          specifier.type === "ImportSpecifier" &&
+          specifier.imported.type === "Identifier" &&
+          specifier.imported.name === "LumeCommand" &&
+          specifier.local.name === superClassName,
+      ),
+  );
 }
 
 function staticValue(command: CommandClass, name: string): Expression | undefined {

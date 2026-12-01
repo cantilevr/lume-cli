@@ -61,6 +61,11 @@ export default tseslint.config(
         "error",
         { object: "process", property: "exit", message: "Only LumeCommand sets the exit code." },
         {
+          object: "process",
+          property: "exitCode",
+          message: "Only LumeCommand sets the exit code.",
+        },
+        {
           object: "globalThis",
           property: "fetch",
           message: "A command calls the API through the admin client.",

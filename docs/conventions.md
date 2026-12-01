@@ -18,7 +18,7 @@ Engineering conventions.
 | Prettier's defaults, with a 100-character line | Prettier |
 | Imports are one block with no blank lines; `#/` across folders (Node's subpath imports, mapped in `package.json`), `./` within one | `simple-import-sort`, and `no-restricted-imports` for `../` |
 | Named exports only, except where the framework needs a default: oclif's commands export `default` | `import/no-default-export`, with those exceptions |
-| `type`, never `interface`; no `enum`, a union of strings instead; no `any`; no `!` | typescript-eslint |
+| `type`, never `interface`; no `enum`, a union of strings instead; no `any`; no `!` | typescript-eslint; `no-restricted-syntax` for `enum` |
 | A choice between several cases is a `switch` over a union, checked to be exhaustive (`default: return state satisfies never`); early returns are fine | `switch-exhaustiveness-check` |
 | `async` and `await`, never `.then` chains | `promise/prefer-await-to-then` |
 | A failure is never caught only to hide it; only `LumeCommand` turns errors into what's printed | `no-empty`, and review |
@@ -30,11 +30,12 @@ Engineering conventions.
 ## Rules lint enforces
 
 - Every command extends `LumeCommand`.
-- A command never calls `process.exit`, `console.*` or `fetch`.
+- A command never calls `process.exit`, `console.*` or `fetch`, nor sets `process.exitCode`.
 - Every command has a `description` and at least one example.
 
-The first and the last are lume's own rules, in `eslint/lume-plugin.ts`; the second is ESLint's
-`no-console`, `no-restricted-properties` and `no-restricted-globals`, on `src/commands/` only.
+The first and the last are lume's own rules, in `eslint/lume-plugin.ts`; the first also checks that
+`LumeCommand` is imported from `#/lume-command.js`. The second is ESLint's `no-console`,
+`no-restricted-properties` and `no-restricted-globals`, on `src/commands/` only.
 
 ## CI
 

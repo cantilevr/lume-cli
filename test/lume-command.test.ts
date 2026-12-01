@@ -40,6 +40,18 @@ describe("LumeCommand", () => {
       expect(error?.oclif?.exit).toBe(2);
     });
 
+    it("counts a key of only spaces as missing", async () => {
+      // given
+      vi.stubEnv("LUME_API_KEY", "   ");
+
+      // when
+      const { stderr, error } = await captureOutput(() => Probe.run([], root));
+
+      // then
+      expect(stderr).toBe("Set LUME_API_KEY to the admin key.\n");
+      expect(error?.oclif?.exit).toBe(2);
+    });
+
     it("writes the code and title to stderr with --json", async () => {
       // when
       const { stdout, stderr, error } = await captureOutput(() => Probe.run(["--json"], root));
@@ -63,6 +75,18 @@ describe("LumeCommand", () => {
       expect(error).toBeUndefined();
       expect(stdout).toBe("ran\n");
       expect(stderr).toBe("");
+    });
+
+    it("is production, said nothing about, when LUME_API_URL is only spaces", async () => {
+      // given
+      vi.stubEnv("LUME_API_URL", "  ");
+
+      // when
+      const { stderr, result } = await captureOutput(() => Probe.run([], root));
+
+      // then
+      expect(stderr).toBe("");
+      expect(result).toEqual({ address: "https://api.lumeserve.com" });
     });
 
     it("is still production with a trailing slash", async () => {
