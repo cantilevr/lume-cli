@@ -8,9 +8,9 @@ request merges.
 | Command | For each command: the requests sent, what's printed, the `--json` output, the exit code, and each failure it can meet | `@oclif/test`'s `runCommand`, which captures stdout, stderr and the exit code. The API is faked with MSW: builders for answers that work, each with fixed, readable defaults, and a handler in the test for each refusal |
 | Output | Sentences, fields shown as flags, the trace line | Unit tests on `output/errors.ts` |
 | Completeness | Every refusal code the admin client lists, and the `client.` codes, has a sentence | One test reading the generated client's codes, so a new code fails CI when the client is upgraded |
-| Lint rules | Each rule in `conventions.md` "Rules lint enforces" fails on a command that breaks it | ESLint's Node API with the repo's own config, on sample code linted as a file in `src/commands/` |
 
 - Most tests are command tests.
+- Lint rules aren't tested: they're the linter's.
 - Retries and keys aren't tested here: they're the client's, tested in `lume-api`.
 - Nothing runs against a real API in CI. The client's generated types catch a change of shape, and
   oasdiff in `lume-api` catches a change that would break a caller. Running against a local API, with
