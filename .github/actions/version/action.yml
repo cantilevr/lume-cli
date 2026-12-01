@@ -1,0 +1,38 @@
+name: version
+description: The version merging this commit releases (scripts/version.ts)
+outputs:
+  version:
+    value: ${{ steps.next.outputs.version }}
+  bump:
+    value: ${{ steps.next.outputs.bump }}
+  reason:
+    value: ${{ steps.next.outputs.reason }}
+runs:
+  using: composite
+  steps:
+    - name: Manifest
+      shell: bash
+      run: |
+        pnpm build
+        pnpm exec oclif manifest
+    - name: Latest release
+      id: latest
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        tag=$(gh release view --json tagName -q .tagName 2>/dev/null || true)
+        if [ -n "$tag" ]; then
+          mkdir -p "$RUNNER_TEMP/latest"
+          gh release download "$tag" --pattern oclif.manifest.json --pattern package.json --dir "$RUNNER_TEMP/latest"
+        fi
+        echo "tag=$tag" >> "$GITHUB_OUTPUT"
+    - name: Next version
+      id: next
+      shell: bash
+      env:
+        TAG: ${{ steps.latest.outputs.tag }}
+      run: |
+        node scripts/version.ts oclif.manifest.json package.json \
+          ${TAG:+"$TAG" "$RUNNER_TEMP/latest/oclif.manifest.json" "$RUNNER_TEMP/latest/package.json"} \
+          >> "$GITHUB_OUTPUT"

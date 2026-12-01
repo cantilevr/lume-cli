@@ -39,9 +39,27 @@ The first and the last are lume's own rules, in `eslint/lume-plugin.ts`; the fir
 
 ## CI
 
-- Every pull request runs the format check, lint, the type check, the tests and commitlint, and
-  merges only when all pass.
-- oclif writes `oclif.manifest.json`: every command and its flags. CI compares it with the one stored
-  on the latest GitHub release, and shows the version that follows on the pull request: a command or
-  flag removed, renamed or made required is major; one added is minor (see `lume-backlog`'s
-  Development lifecycle).
+| Workflow | Runs on | Does |
+|---|---|---|
+| `check` | Every pull request, and pushes to `main` | Build, the format check, lint, the type check and the tests; then packs the tool, installs the tarball globally and runs `lume --help` |
+| `commitlint` | Every pull request | Checks its commits and its title, with `commitlint.config.mjs`; `.githooks/commit-msg` runs the same locally |
+| `version` | Pull requests into an integration branch | Comments the version that merging releases |
+| `release` | A pull request merged into an integration branch | Publishes `@cantilevr/lume-cli` at that version to GitHub Packages, and creates its GitHub release with `oclif.manifest.json` and `package.json` attached. Nothing reaching `main` releases |
+| `renovate config` | Pull requests that change `renovate.json` | `renovate-config-validator --strict` |
+| `report task status` | Pull requests opened, ready for review and closed | Moves the task (see `lume-backlog`'s Development lifecycle) |
+
+Every pull request merges only when `check` and `commitlint` pass.
+
+### The next version
+
+oclif writes `oclif.manifest.json`: every command and its flags. `scripts/version.ts`, through
+`.github/actions/version`, compares it and `package.json` with the files stored on the latest GitHub
+release, and takes the larger of two bumps, and at least a patch:
+
+| Compared | Major | Minor |
+|---|---|---|
+| The manifest | A command or flag removed or renamed, or a flag made required (a new required flag too) | A command or flag added |
+| `@cantilevr/lume-api-admin-client` in `package.json`, when the pull request upgrades it | Its major version changed | Its minor version changed |
+
+With no release yet, the version is 0.1.0. Arguments, flag types and defaults aren't compared: every
+input is a flag.
