@@ -16,7 +16,7 @@ Engineering conventions.
 |---|---|
 | A command or function reads as a recipe: the steps it takes, each a well-named function that holds the work, when that reads better than the work written out | Review |
 | Prettier's defaults, with a 100-character line | Prettier |
-| Imports are one block with no blank lines; `@/` across folders, `./` within one | `simple-import-sort` |
+| Imports are one block with no blank lines; `#/` across folders (Node's subpath imports, mapped in `package.json`), `./` within one | `simple-import-sort`, and `no-restricted-imports` for `../` |
 | Named exports only, except where the framework needs a default: oclif's commands export `default` | `import/no-default-export`, with those exceptions |
 | `type`, never `interface`; no `enum`, a union of strings instead; no `any`; no `!` | typescript-eslint |
 | A choice between several cases is a `switch` over a union, checked to be exhaustive (`default: return state satisfies never`); early returns are fine | `switch-exhaustiveness-check` |
@@ -31,6 +31,9 @@ Engineering conventions.
 - Every command extends `LumeCommand`.
 - A command never calls `process.exit`, `console.*` or `fetch`.
 - Every command has a `description` and at least one example.
+
+The first and the last are lume's own rules, in `eslint/lume-plugin.ts`; the second is ESLint's
+`no-console`, `no-restricted-properties` and `no-restricted-globals`, on `src/commands/` only.
 
 ## CI
 
