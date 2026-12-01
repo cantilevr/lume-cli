@@ -1,5 +1,5 @@
 import { captureOutput } from "@oclif/test";
-import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { LumeCommand } from "#/lume-command.js";
 
 class Probe extends LumeCommand {
@@ -15,75 +15,79 @@ class Probe extends LumeCommand {
 
 const root = import.meta.dirname;
 
-beforeEach(() => {
-  vi.stubEnv("LUME_API_KEY", "admin-key");
-  vi.stubEnv("LUME_API_URL", "");
-});
-
-afterEach(() => {
-  vi.unstubAllEnvs();
-});
-
-test("a missing LUME_API_KEY exits 2 with the sentence, before the command runs", async () => {
-  // given
-  vi.stubEnv("LUME_API_KEY", "");
-
-  // when
-  const { stdout, stderr, error } = await captureOutput(() => Probe.run([], root));
-
-  // then
-  expect(stderr).toBe("Set LUME_API_KEY to the admin key.\n");
-  expect(stdout).toBe("");
-  expect(error?.oclif?.exit).toBe(2);
-});
-
-test("a missing LUME_API_KEY with --json writes the code and title to stderr", async () => {
-  // given
-  vi.stubEnv("LUME_API_KEY", "");
-
-  // when
-  const { stdout, stderr, error } = await captureOutput(() => Probe.run(["--json"], root));
-
-  // then
-  expect(JSON.parse(stderr)).toEqual({
-    code: "cli.api_key.missing",
-    title: "Set LUME_API_KEY to the admin key.",
+describe("LumeCommand", () => {
+  beforeEach(() => {
+    vi.stubEnv("LUME_API_KEY", "admin-key");
+    vi.stubEnv("LUME_API_URL", "");
   });
-  expect(stdout).toBe("");
-  expect(error?.oclif?.exit).toBe(2);
-});
 
-test("without LUME_API_URL the command calls production and says nothing about it", async () => {
-  // when
-  const { stdout, stderr, error } = await captureOutput(() => Probe.run([], root));
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
 
-  // then
-  expect(error).toBeUndefined();
-  expect(stdout).toBe("ran\n");
-  expect(stderr).toBe("");
-});
+  describe("without LUME_API_KEY", () => {
+    beforeEach(() => {
+      vi.stubEnv("LUME_API_KEY", "");
+    });
 
-test("production with a trailing slash is still production", async () => {
-  // given
-  vi.stubEnv("LUME_API_URL", "https://api.lumeserve.com/");
+    it("exits 2 with the sentence, before the command runs", async () => {
+      // when
+      const { stdout, stderr, error } = await captureOutput(() => Probe.run([], root));
 
-  // when
-  const { stderr, result } = await captureOutput(() => Probe.run([], root));
+      // then
+      expect(stderr).toBe("Set LUME_API_KEY to the admin key.\n");
+      expect(stdout).toBe("");
+      expect(error?.oclif?.exit).toBe(2);
+    });
 
-  // then
-  expect(stderr).toBe("");
-  expect(result).toEqual({ address: "https://api.lumeserve.com" });
-});
+    it("writes the code and title to stderr with --json", async () => {
+      // when
+      const { stdout, stderr, error } = await captureOutput(() => Probe.run(["--json"], root));
 
-test("LUME_API_URL overrides the address and the command says which it uses on stderr", async () => {
-  // given
-  vi.stubEnv("LUME_API_URL", "http://localhost:8080");
+      // then
+      expect(JSON.parse(stderr)).toEqual({
+        code: "cli.api_key.missing",
+        title: "Set LUME_API_KEY to the admin key.",
+      });
+      expect(stdout).toBe("");
+      expect(error?.oclif?.exit).toBe(2);
+    });
+  });
 
-  // when
-  const { stdout, stderr, result } = await captureOutput(() => Probe.run(["--json"], root));
+  describe("the API's address", () => {
+    it("is production, said nothing about, without LUME_API_URL", async () => {
+      // when
+      const { stdout, stderr, error } = await captureOutput(() => Probe.run([], root));
 
-  // then
-  expect(stderr).toBe("Using http://localhost:8080\n");
-  expect(JSON.parse(stdout)).toEqual({ address: "http://localhost:8080" });
-  expect(result).toEqual({ address: "http://localhost:8080" });
+      // then
+      expect(error).toBeUndefined();
+      expect(stdout).toBe("ran\n");
+      expect(stderr).toBe("");
+    });
+
+    it("is still production with a trailing slash", async () => {
+      // given
+      vi.stubEnv("LUME_API_URL", "https://api.lumeserve.com/");
+
+      // when
+      const { stderr, result } = await captureOutput(() => Probe.run([], root));
+
+      // then
+      expect(stderr).toBe("");
+      expect(result).toEqual({ address: "https://api.lumeserve.com" });
+    });
+
+    it("is LUME_API_URL when set, and the command says which it uses on stderr", async () => {
+      // given
+      vi.stubEnv("LUME_API_URL", "http://localhost:8080");
+
+      // when
+      const { stdout, stderr, result } = await captureOutput(() => Probe.run(["--json"], root));
+
+      // then
+      expect(stderr).toBe("Using http://localhost:8080\n");
+      expect(JSON.parse(stdout)).toEqual({ address: "http://localhost:8080" });
+      expect(result).toEqual({ address: "http://localhost:8080" });
+    });
+  });
 });

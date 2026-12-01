@@ -23,6 +23,7 @@ Engineering conventions.
 | `async` and `await`, never `.then` chains | `promise/prefer-await-to-then` |
 | A failure is never caught only to hide it; only `LumeCommand` turns errors into what's printed | `no-empty`, and review |
 | Booleans read as questions (`isSaving`, `canEdit`) | Review |
+| Tests sit in `describe` blocks and use `it`, never `test` | `vitest/require-top-level-describe`, `vitest/consistent-test-it` |
 | Comments only for what the code doesn't already say (see the Engineering conventions): in practice, almost none | Review |
 | Code a reader follows top to bottom on first read: plain types written out, not derived; one job per file | Review |
 

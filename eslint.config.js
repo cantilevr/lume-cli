@@ -1,4 +1,5 @@
 import js from "@eslint/js";
+import vitest from "@vitest/eslint-plugin";
 import importPlugin from "eslint-plugin-import-x";
 import promise from "eslint-plugin-promise";
 import simpleImportSort from "eslint-plugin-simple-import-sort";
@@ -65,6 +66,14 @@ export default tseslint.config(
           message: "A command calls the API through the admin client.",
         },
       ],
+    },
+  },
+  {
+    files: ["test/**/*.ts"],
+    plugins: { vitest },
+    rules: {
+      "vitest/consistent-test-it": ["error", { fn: "it", withinDescribe: "it" }],
+      "vitest/require-top-level-describe": "error",
     },
   },
   {
