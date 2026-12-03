@@ -18,14 +18,15 @@ What a command prints when it works, when it doesn't, and the exit code that say
 - A code becomes an English sentence that says what to do next, from one map in `output/errors.ts`.
   Each command's doc lists the codes it can meet and their sentences.
 - A field error names the flag that was typed, not the API's field: `--owner-name: over 80
-  characters`.
+  characters`. A field no flag sends, which only a newer API can name, keeps the API's name.
 - Every code the admin client lists has a sentence, which a test checks (see `testing.md`). Only an
   API newer than the tool can answer a code the map lacks; that one is printed as "The API refused it
-  with `<code>`, which this lume-cli doesn't know. Upgrade it: `npm i -g @cantilevr/lume-cli`."
+  with `<code>`, which this lume-cli doesn't know. Upgrade it: `npm i -g @cantilevr/lume-cli`."; a
+  field's, as `<flag>: the API refused it with ...`.
 - An error from the API ends with `Trace: <Lume-Trace-Id>`, to find it in Grafana.
 - With `--json`, the API's refusal goes to stderr as the client gives it: `{"status", "code",
-  "params", "errors"}`. A failure the tool finds itself
-  takes the same shape, `{"code", "title"}`, with a code starting `cli.`.
+  "params", "errors"}`. A failure the tool finds itself goes there as `{"code", "title"}`, with a
+  code starting `cli.`.
 
 ```
 $ lume products on --account 0193... --products cellar
@@ -41,6 +42,7 @@ Trace: 4bf92f3577b34da6a3ce929d0e0e4736
 | 1 | The API refused it: any 4xx |
 | 2 | The command was wrong before anything was sent: a bad flag, a missing key |
 | 3 | The API couldn't be reached, or kept failing with a 5xx after the retries |
+| 130 | Stopped with Ctrl-C while it asked, before anything was sent; it prints nothing |
 
 ## The tool's own codes and the client's
 

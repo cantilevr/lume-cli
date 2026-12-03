@@ -34,7 +34,7 @@ export function requestOf(answers: InviteAnswers): InviteRequest {
     person: {
       email: answers.email.trim(),
       ...(ownerName && { name: ownerName }),
-      ...(answers.language && { language: answers.language }),
+      ...(answers.language !== undefined && { language: answers.language }),
     },
     ...(hasAccount && {
       account: { ...(accountName && { name: accountName }), products: answers.products },

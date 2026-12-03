@@ -18,7 +18,8 @@ any products given, and sends a new link that cancels the previous one, so a res
 
 ## When it asks
 
-Run with none of its flags, at a terminal and without `--json`, it asks for each, in this order:
+Run with none of its flags, at a terminal and without `--json`, it asks for each, on stderr, in this
+order:
 
 | Flag | Asked as |
 |---|---|
@@ -59,8 +60,8 @@ A field's refusal is `<flag>: <sentence>`, one line per field.
 | `account.product.invalid` | `--products` | `<product>` isn't a product |
 | `account.invite.in_progress` | | Another invite for this email is running. Run this one again. |
 
-Flags are sent as typed, and every refusal is the API's: `--email` left out is sent as blank, and
-refused as `email.required`.
+Flags are sent as typed, with text trimmed, and every refusal is the API's: `--email` left out is
+sent as blank, and refused as `email.required`.
 
 ## Examples
 

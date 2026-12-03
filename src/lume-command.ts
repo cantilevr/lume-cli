@@ -28,10 +28,15 @@ export abstract class LumeCommand extends Command {
   }
 
   protected isAsking(): boolean {
-    return this.argv.length === 0 && !this.jsonEnabled() && process.stdin.isTTY;
+    return (
+      this.argv.length === 0 && !this.jsonEnabled() && process.stdin.isTTY && process.stderr.isTTY
+    );
   }
 
   async catch(error: Error): Promise<void> {
+    if (error.name === "ExitPromptError") {
+      this.exit(130);
+    }
     const failure = this.failureOf(error);
     if (failure) {
       this.printFailure(failure);

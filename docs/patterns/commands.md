@@ -34,7 +34,7 @@ src/
     client.ts               the admin client, made from the config
   output/
     table.ts                the tables
-    failure.ts              Failure: a code, its exit code and its sentence
+    failure.ts              Failure: a code, its exit code, its sentence, and the API's trace and problem
     errors.ts               code to sentence, field to flag, and the exit code for each failure
 ```
 
@@ -66,12 +66,13 @@ classDiagram
   LumeCommand ..> Failure
 ```
 
-- `LumeCommand.init` reads the configuration, says which address it's calling when it isn't
-  production, and makes the client, as `this.api`.
-- `LumeCommand.isAsking()` says whether a command asks: none of its flags, at a terminal, without
-  `--json`.
-- `LumeCommand.catch` turns whatever a command throws into a `Failure`: its sentence or problem JSON on
-  stderr, the trace line, and its exit code (see `output.md`).
+- `LumeCommand.init` reads the configuration and says which address it's calling when it isn't
+  production. `this.api` is the client, made from it on first use.
+- `LumeCommand.isAsking()` says whether a command asks: none of its flags, stdin and stderr both a
+  terminal, and no `--json`. The questions are written to stderr, so stdout stays only the result.
+- `LumeCommand.catch` turns a `Failure` or the client's `LumeApiError` into its sentence or problem
+  JSON on stderr, the trace line, and its exit code (see `output.md`); Ctrl-C while asking exits 130.
+  Anything else is oclif's to print.
 - `--json` is oclif's own flag. `run` returns the command's result, which oclif prints under `--json`;
   otherwise the command prints its human form.
 - A command holds its flags, its examples, its calls and how its success reads. It never catches an

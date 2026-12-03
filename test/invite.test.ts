@@ -36,8 +36,15 @@ function withoutAddress(stderr: string): string {
   return stderr.replace(`Using ${apiUrl}\n`, "");
 }
 
-function atTerminal(isTTY: boolean) {
-  Object.defineProperty(process.stdin, "isTTY", { value: isTTY, configurable: true });
+function atTerminal(stdin: boolean, stderr = stdin) {
+  Object.defineProperty(process.stdin, "isTTY", { value: stdin, configurable: true });
+  Object.defineProperty(process.stderr, "isTTY", { value: stderr, configurable: true });
+}
+
+function answerTheQuestions() {
+  vi.mocked(input).mockResolvedValue("ana@casa.pt");
+  vi.mocked(select).mockResolvedValueOnce("pt");
+  vi.mocked(checkbox).mockResolvedValueOnce([]);
 }
 
 describe("lume invite", () => {
@@ -116,6 +123,27 @@ describe("lume invite", () => {
       expect(received[0]?.body).toEqual({ person: { email: "ana@casa.pt", language: "en" } });
     });
 
+    it("sends a blank --language as typed", async () => {
+      // given
+      api.use(answer("post", invites, invited()));
+
+      // when
+      await run(["--email", "ana@casa.pt", "--language", ""]);
+
+      // then
+      expect(received[0]?.body).toEqual({ person: { email: "ana@casa.pt", language: "" } });
+    });
+
+    it("shows the doc's examples in its help", () => {
+      // then
+      expect(Invite.examples).toEqual([
+        "<%= config.bin %> invite",
+        '<%= config.bin %> invite --email ana@casa.pt --owner-name "Ana Ferreira" --account-name "Casa Ferreira" --products cellar',
+        "<%= config.bin %> invite --email ana@casa.pt",
+        "<%= config.bin %> invite --email ana@casa.pt --products menu",
+      ]);
+    });
+
     it("never asks, at a terminal", async () => {
       // given
       atTerminal(true);
@@ -184,6 +212,31 @@ describe("lume invite", () => {
       expect(error?.oclif?.exit).toBe(1);
     });
 
+    it("never asks with no flags when its input isn't a terminal", async () => {
+      // given
+      atTerminal(false, true);
+      api.use(answer("post", invites, invited()));
+
+      // when
+      await run([]);
+
+      // then
+      expect(input).not.toHaveBeenCalled();
+      expect(received[0]?.body).toEqual({ person: { email: "" } });
+    });
+
+    it("never asks with no flags when stderr isn't a terminal", async () => {
+      // given
+      atTerminal(true, false);
+      api.use(answer("post", invites, invited()));
+
+      // when
+      await run([]);
+
+      // then
+      expect(input).not.toHaveBeenCalled();
+    });
+
     it("never asks under --json", async () => {
       // given
       atTerminal(true);
@@ -228,6 +281,23 @@ describe("lume invite", () => {
         "--owner-name: required, since this person is new to lume\n--products: x isn't a product\nTrace: 4bf92f3577b34da6a3ce929d0e0e4736\n",
       );
       expect(error?.oclif?.exit).toBe(1);
+    });
+
+    it("names a field code it doesn't know, and asks for an upgrade", async () => {
+      // given
+      api.use(
+        refuse("post", invites, 422, "request.invalid", [
+          { field: "person.email", code: "email.blocked" },
+        ]),
+      );
+
+      // when
+      const { stderr } = await run(["--email", "ana@casa.pt"]);
+
+      // then
+      expect(withoutAddress(stderr)).toContain(
+        "--email: the API refused it with `email.blocked`, which this lume-cli doesn't know. Upgrade it: `npm i -g @cantilevr/lume-cli`.\n",
+      );
     });
 
     it("exits 1 with the sentence for a refusal that isn't a field's", async () => {
@@ -343,6 +413,50 @@ describe("lume invite", () => {
       const offered = vi.mocked(checkbox).mock.calls[0]?.[0].choices;
       expect(offered).toContainEqual({ value: "cellar" });
       expect(offered).toContainEqual({ value: "restaurant-apps" });
+    });
+
+    it("asks the doc's questions, on stderr", async () => {
+      // given
+      answerTheQuestions();
+
+      // when
+      const { stdout } = await run([]);
+
+      // then
+      const asked = [
+        ...vi.mocked(input).mock.calls,
+        ...vi.mocked(select).mock.calls,
+        ...vi.mocked(checkbox).mock.calls,
+      ];
+      expect(asked.map(([question]) => question.message)).toEqual([
+        "Email",
+        "Owner's name (blank if they're already in lume)",
+        "Account name (blank if this email already owns an account)",
+        "Language",
+        "Products",
+      ]);
+      expect(asked.map(([, context]) => context)).toEqual(
+        asked.map(() => ({ output: process.stderr })),
+      );
+      expect(stdout).toBe(
+        "Invited ana@casa.pt. Account 0193b0c4-7d1e-7c3a-9f2e-5a8d1e2f3a4b (new). Products on: cellar, menu. The sign-in link was emailed.\n",
+      );
+    });
+
+    it("exits 130, saying nothing and sending nothing, on Ctrl-C", async () => {
+      // given
+      const closed = new Error("User force closed the prompt with SIGINT");
+      closed.name = "ExitPromptError";
+      vi.mocked(input).mockRejectedValueOnce(closed);
+
+      // when
+      const { stdout, stderr, error } = await run([]);
+
+      // then
+      expect(error?.oclif?.exit).toBe(130);
+      expect(withoutAddress(stderr)).toBe("");
+      expect(stdout).toBe("");
+      expect(received).toEqual([]);
     });
 
     it("checks the email and the names before anything is sent", async () => {

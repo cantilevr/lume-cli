@@ -84,17 +84,22 @@ function fieldSentenceOf(field: string, code: string, params: Params = {}): stri
 }
 
 export function fieldSentence(code: string, params: Params = {}): string {
-  return fieldSentences[code]?.(params, "") ?? code;
+  return fieldSentences[code]?.(params, "") ?? `the API refused it with ${unknown(code)}`;
 }
 
 function sentenceOf(error: LumeApiError, address: string): string {
   if (error.code === "request.invalid") {
     return error.fields.map((it) => fieldSentenceOf(it.field, it.code, it.params)).join("\n");
   }
-  return (
-    sentences[error.code]?.(error.params, address) ??
-    `The API refused it with ${error.code}, which this lume-cli doesn't know. Upgrade it: \`npm i -g @cantilevr/lume-cli\`.`
-  );
+  return sentences[error.code]?.(error.params, address) ?? upgradeSentence(error.code);
+}
+
+function upgradeSentence(code: string): string {
+  return `The API refused it with ${unknown(code)}`;
+}
+
+function unknown(code: string): string {
+  return `\`${code}\`, which this lume-cli doesn't know. Upgrade it: \`npm i -g @cantilevr/lume-cli\`.`;
 }
 
 function flagOf(field: string): string {

@@ -5,8 +5,8 @@ request merges.
 
 | Kind | Checks | How |
 |---|---|---|
-| Command | For each command: the requests sent, what's printed, the `--json` output, the exit code, and each failure it can meet | `@oclif/test`'s `runCommand`, which captures stdout, stderr and the exit code. The API is faked with MSW: builders for answers that work, each with fixed, readable defaults, and a handler in the test for each refusal |
-| Output | Sentences, fields shown as flags, the trace line | Unit tests on `output/errors.ts` |
+| Command | For each command: the requests sent, what's printed, the `--json` output, the exit code, and each failure it can meet | The command's `run`, inside `@oclif/test`'s `captureOutput`, which captures stdout, stderr and the exit code. The API is faked with MSW: builders for answers that work, each with fixed, readable defaults, and a handler in the test for each refusal |
+| Output | Each sentence and exit code that `output.md` and the command docs give, and fields shown as flags | Unit tests on `output/errors.ts`, a row per code |
 | Completeness | Every refusal code the admin client lists, and the `client.` codes, has a sentence | One test reading the generated client's codes, so a new code fails CI when the client is upgraded |
 
 - Most tests are command tests.
@@ -34,7 +34,9 @@ describe("lume products on", () => {
     );
 
     // when
-    const { stderr, error } = await runCommand("products on --account 0193... --products cellar");
+    const { stderr, error } = await captureOutput(() =>
+      ProductsOn.run(["--account", "0193...", "--products", "cellar"], root),
+    );
 
     // then
     expect(stderr).toContain("No account has that id.");
