@@ -1,0 +1,52 @@
+import type { InvitedResponse } from "@cantilevr/lume-api-admin-client";
+import { http, HttpResponse } from "msw";
+import { setupServer } from "msw/node";
+
+export const apiUrl = "http://api.test";
+
+export const api = setupServer();
+
+export function invited(overrides: Partial<InvitedResponse> = {}): InvitedResponse {
+  return {
+    account: "0193b0c4-7d1e-7c3a-9f2e-5a8d1e2f3a4b",
+    created: true,
+    products: ["cellar", "menu"],
+    ...overrides,
+  };
+}
+
+export const received: { headers: Headers; body: unknown }[] = [];
+
+export function answer(method: "post", path: string, body: object, status = 201) {
+  return http[method](`${apiUrl}${path}`, async ({ request }) => {
+    received.push({ headers: request.headers, body: await request.json() });
+    return HttpResponse.json(body, { status });
+  });
+}
+
+export function refuse(
+  method: "post",
+  path: string,
+  status: number,
+  code: string,
+  errors: { field: string; code: string; params?: Record<string, unknown> }[] = [],
+) {
+  return http[method](`${apiUrl}${path}`, async ({ request }) => {
+    received.push({ headers: request.headers, body: await request.json() });
+    return HttpResponse.json(
+      {
+        status,
+        code,
+        params: {},
+        errors: errors.map((it) => ({ params: {}, ...it })),
+      },
+      {
+        status,
+        headers: {
+          "Content-Type": "application/problem+json",
+          "Lume-Trace-Id": "4bf92f3577b34da6a3ce929d0e0e4736",
+        },
+      },
+    );
+  });
+}

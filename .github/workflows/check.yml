@@ -15,10 +15,16 @@ jobs:
         with:
           node-version-file: package.json
           cache: pnpm
+          registry-url: https://npm.pkg.github.com
+          scope: "@cantilevr"
       - run: pnpm install --frozen-lockfile
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.PACKAGES_READ_TOKEN }}
       - run: pnpm build
       - run: pnpm check
       - name: Install the packed tool
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.PACKAGES_READ_TOKEN }}
         run: |
           pnpm exec oclif manifest
           npm pack --pack-destination "$RUNNER_TEMP"

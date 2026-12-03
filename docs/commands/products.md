@@ -33,7 +33,7 @@ other; at the first failure it stops, after printing the lines for the ones done
 | Code | Flag | Sentence |
 |---|---|---|
 | `account.account.not_found` | `--account` | No account has that id. Check it with `lume accounts list`. |
-| `account.product.unknown` | `--products` | `<product>` isn't a product. |
+| `account.product.invalid` | `--products` | `<product>` isn't a product |
 
 ## Examples
 
