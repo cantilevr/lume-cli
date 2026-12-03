@@ -19,7 +19,11 @@ jobs:
         with:
           node-version-file: package.json
           cache: pnpm
+          registry-url: https://npm.pkg.github.com
+          scope: "@cantilevr"
       - run: pnpm install --frozen-lockfile
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.PACKAGES_READ_TOKEN }}
       - id: next
         uses: ./.github/actions/version
       - name: Comment

@@ -49,7 +49,9 @@ The first and the last are lume's own rules, in `eslint/lume-plugin.ts`; the fir
 | `renovate config` | Pull requests that change `renovate.json` | `renovate-config-validator --strict` |
 | `report task status` | Pull requests opened, ready for review and closed | Moves the task (see `lume-backlog`'s Development lifecycle) |
 
-Every pull request merges only when `check`, `commitlint` and `version` pass.
+Every pull request merges only when `check`, `commitlint` and `version` pass. The workflows read
+`@cantilevr` packages, such as the admin client, from GitHub Packages with `PACKAGES_READ_TOKEN`, a
+classic token with `read:packages`, as lume-console does.
 
 ### The next version
 
