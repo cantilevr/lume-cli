@@ -79,11 +79,7 @@ export function failureOf(error: LumeApiError, address: string): Failure {
   });
 }
 
-export function fieldFailure(code: string, field: string, params: Params = {}): Failure {
-  return new Failure(code, 2, fieldSentenceOf(field, code, params));
-}
-
-export function fieldSentenceOf(field: string, code: string, params: Params = {}): string {
+function fieldSentenceOf(field: string, code: string, params: Params = {}): string {
   return `${flagOf(field)}: ${fieldSentence(code, params)}`;
 }
 

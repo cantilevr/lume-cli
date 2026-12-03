@@ -31,8 +31,9 @@ export function refuse(
   code: string,
   errors: { field: string; code: string; params?: Record<string, unknown> }[] = [],
 ) {
-  return http[method](`${apiUrl}${path}`, () =>
-    HttpResponse.json(
+  return http[method](`${apiUrl}${path}`, async ({ request }) => {
+    received.push({ headers: request.headers, body: await request.json() });
+    return HttpResponse.json(
       {
         status,
         code,
@@ -46,6 +47,6 @@ export function refuse(
           "Lume-Trace-Id": "4bf92f3577b34da6a3ce929d0e0e4736",
         },
       },
-    ),
-  );
+    );
+  });
 }

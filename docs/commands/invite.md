@@ -59,9 +59,8 @@ A field's refusal is `<flag>: <sentence>`, one line per field.
 | `account.product.invalid` | `--products` | `<product>` isn't a product |
 | `account.invite.in_progress` | | Another invite for this email is running. Run this one again. |
 
-`--email` left out, when it doesn't ask, a `--language` other than `pt` or `en`, and a key in
-`--products` that's blank or isn't a product's are refused before anything is sent, with exit 2 and
-the same sentences.
+Flags are sent as typed, and every refusal is the API's: `--email` left out is sent as blank, and
+refused as `email.required`.
 
 ## Examples
 

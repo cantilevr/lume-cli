@@ -77,7 +77,7 @@ describe("lume invite", () => {
       );
       expect(received[0]?.headers.get("X-Api-Key")).toBe("admin-key");
       expect(received[0]?.body).toEqual({
-        person: { email: "ana@casa.pt", name: "Ana Ferreira", language: "pt" },
+        person: { email: "ana@casa.pt", name: "Ana Ferreira" },
         account: { name: "Casa Ferreira", products: ["cellar", "menu"] },
       });
     });
@@ -90,7 +90,7 @@ describe("lume invite", () => {
       const { stdout } = await run(["--email", "ana@casa.pt"]);
 
       // then
-      expect(received[0]?.body).toEqual({ person: { email: "ana@casa.pt", language: "pt" } });
+      expect(received[0]?.body).toEqual({ person: { email: "ana@casa.pt" } });
       expect(stdout).toContain("(existing). Products on: none.");
     });
 
@@ -129,54 +129,80 @@ describe("lume invite", () => {
     });
   });
 
-  describe("refused before anything is sent", () => {
-    it("exits 2 without --email, when it doesn't ask", async () => {
-      // when
-      const { stderr, error } = await run(["--products", "cellar"]);
+  describe("sent as typed", () => {
+    it("sends a language and products the API will refuse, and prints its sentences", async () => {
+      // given
+      api.use(
+        refuse("post", invites, 422, "request.invalid", [
+          { field: "person.language", code: "language.invalid" },
+          {
+            field: "account.products[1]",
+            code: "account.product.invalid",
+            params: { product: "billing" },
+          },
+        ]),
+      );
 
-      // then
-      expect(withoutAddress(stderr)).toBe("--email: required\n");
-      expect(error?.oclif?.exit).toBe(2);
-      expect(received).toEqual([]);
-    });
-
-    it("exits 2 for a key that isn't a product's", async () => {
       // when
       const { stderr, error } = await run([
         "--email",
         "ana@casa.pt",
+        "--language",
+        "fr",
         "--products",
         "cellar,billing",
       ]);
 
       // then
-      expect(withoutAddress(stderr)).toBe("--products: billing isn't a product\n");
-      expect(error?.oclif?.exit).toBe(2);
+      expect(received[0]?.body).toEqual({
+        person: { email: "ana@casa.pt", language: "fr" },
+        account: { products: ["cellar", "billing"] },
+      });
+      expect(withoutAddress(stderr)).toBe(
+        "--language: must be pt or en\n--products: billing isn't a product\nTrace: 4bf92f3577b34da6a3ce929d0e0e4736\n",
+      );
+      expect(error?.oclif?.exit).toBe(1);
     });
 
-    it("exits 2 for a language that's neither pt nor en", async () => {
+    it("sends no --email as blank, when it doesn't ask", async () => {
+      // given
+      api.use(
+        refuse("post", invites, 422, "request.invalid", [
+          { field: "person.email", code: "email.required" },
+        ]),
+      );
+
       // when
-      const { stderr, error } = await run(["--email", "ana@casa.pt", "--language", "fr"]);
+      const { stderr, error } = await run(["--products", "cellar"]);
 
       // then
-      expect(withoutAddress(stderr)).toBe("--language: must be pt or en\n");
-      expect(error?.oclif?.exit).toBe(2);
+      expect(received[0]?.body).toEqual({
+        person: { email: "" },
+        account: { products: ["cellar"] },
+      });
+      expect(withoutAddress(stderr)).toContain("--email: required\n");
+      expect(error?.oclif?.exit).toBe(1);
     });
 
-    it("never asks under --json, and refuses with the code", async () => {
+    it("never asks under --json", async () => {
       // given
       atTerminal(true);
+      api.use(
+        refuse("post", invites, 422, "request.invalid", [
+          { field: "person.email", code: "email.required" },
+        ]),
+      );
 
       // when
       const { stderr, error } = await run(["--json"]);
 
       // then
       expect(input).not.toHaveBeenCalled();
-      expect(JSON.parse(withoutAddress(stderr))).toEqual({
-        code: "email.required",
-        title: "--email: required",
+      expect(JSON.parse(withoutAddress(stderr))).toMatchObject({
+        code: "request.invalid",
+        errors: [{ field: "person.email", code: "email.required" }],
       });
-      expect(error?.oclif?.exit).toBe(2);
+      expect(error?.oclif?.exit).toBe(1);
     });
   });
 
