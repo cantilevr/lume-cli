@@ -20,9 +20,11 @@ What a command prints when it works, when it doesn't, and the exit code that say
 - A field error names the flag that was typed, not the API's field: `--owner-name: over 80
   characters`.
 - Every code the admin client lists has a sentence, which a test checks (see `testing.md`). Only an
-  API newer than the tool can answer a code the map lacks; that one is printed with the API's `title`.
+  API newer than the tool can answer a code the map lacks; that one is printed as "The API refused it
+  with `<code>`, which this lume-cli doesn't know. Upgrade it: `npm i -g @cantilevr/lume-cli`."
 - An error from the API ends with `Trace: <Lume-Trace-Id>`, to find it in Grafana.
-- With `--json`, the API's problem response goes to stderr as it came. A failure the tool finds itself
+- With `--json`, the API's refusal goes to stderr as the client gives it: `{"status", "code",
+  "params", "errors"}`. A failure the tool finds itself
   takes the same shape, `{"code", "title"}`, with a code starting `cli.`.
 
 ```
@@ -46,11 +48,12 @@ Trace: 4bf92f3577b34da6a3ce929d0e0e4736
 |---|---|---|
 | `cli.api_key.missing` | 2 | Set LUME_API_KEY to the admin key. |
 | `client.api.unreachable` | 3 | Couldn't reach the API at `<address>`. Check your connection and try again. |
+| `client.api.unexpected` | 3 | The API gave an answer this tool can't read. Try again; if it keeps happening, report it. |
 | `server.error` | 3 | The API failed. Look the trace up in Grafana. |
 | `server.unavailable` | 3 | The API is starting or stopping. Try again in a minute. |
 | `auth.required` | 1 | The API refused the key. Check LUME_API_KEY. |
 | `request.invalid` | 1 | Each field's sentence, one per line |
-| `request.malformed`, `request.idempotency_key.missing`, `request.idempotency_key.invalid`, `command.id_reused` | 1 | The tool sent a request the API couldn't accept. Run it again; if it keeps happening, report it with the trace. |
+| `request.malformed`, `request.field.malformed`, `request.field.unknown`, `request.idempotency_key.missing`, `request.idempotency_key.invalid`, `command.occurred_at.invalid`, `command.id_reused` | 1 | The tool sent a request the API couldn't accept. Run it again; if it keeps happening, report it with the trace. |
 | `request.route_unknown`, `request.method_not_allowed`, `request.unsupported_type` | 1 | This lume-cli doesn't match the API. Upgrade it: `npm i -g @cantilevr/lume-cli`. |
 | `access.denied` | 1 | The admin key can't do that. Check LUME_API_KEY. |
 | `product.off` | 1 | That account doesn't have the product on. Turn it on with `lume products on`. |

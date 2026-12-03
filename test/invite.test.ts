@@ -1,0 +1,343 @@
+import { checkbox, input, select } from "@inquirer/prompts";
+import { captureOutput } from "@oclif/test";
+import { http, HttpResponse } from "msw";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import Invite from "#/commands/invite.js";
+import { answer, api, apiUrl, invited, received, refuse } from "./api.js";
+
+vi.mock("@cantilevr/lume-api-admin-client", async (original) => {
+  const client = await original<typeof import("@cantilevr/lume-api-admin-client")>();
+  return {
+    ...client,
+    configure: (settings: Parameters<typeof client.configure>[0]) =>
+      client.configure({ ...settings, retries: 0 }),
+  };
+});
+vi.mock("@inquirer/prompts", () => ({ input: vi.fn(), select: vi.fn(), checkbox: vi.fn() }));
+
+const root = import.meta.dirname;
+const invites = "/admin/invites";
+const ana = [
+  "--email",
+  "ana@casa.pt",
+  "--owner-name",
+  "Ana Ferreira",
+  "--account-name",
+  "Casa Ferreira",
+  "--products",
+  "cellar,menu",
+];
+
+function run(argv: string[]) {
+  return captureOutput(() => Invite.run(argv, root));
+}
+
+function withoutAddress(stderr: string): string {
+  return stderr.replace(`Using ${apiUrl}\n`, "");
+}
+
+function atTerminal(isTTY: boolean) {
+  Object.defineProperty(process.stdin, "isTTY", { value: isTTY, configurable: true });
+}
+
+describe("lume invite", () => {
+  beforeAll(() => {
+    api.listen({ onUnhandledFrame: "error" });
+  });
+
+  beforeEach(() => {
+    vi.stubEnv("LUME_API_KEY", "admin-key");
+    vi.stubEnv("LUME_API_URL", apiUrl);
+    received.length = 0;
+    atTerminal(false);
+  });
+
+  afterEach(() => {
+    api.resetHandlers();
+    vi.unstubAllEnvs();
+    vi.resetAllMocks();
+  });
+
+  afterAll(() => {
+    api.close();
+  });
+
+  describe("with its flags", () => {
+    it("invites the owner with the key, and prints the sentence", async () => {
+      // given
+      api.use(answer("post", invites, invited()));
+
+      // when
+      const { stdout, error } = await run(ana);
+
+      // then
+      expect(error).toBeUndefined();
+      expect(stdout).toBe(
+        "Invited ana@casa.pt. Account 0193b0c4-7d1e-7c3a-9f2e-5a8d1e2f3a4b (new). Products on: cellar, menu. The sign-in link was emailed.\n",
+      );
+      expect(received[0]?.headers.get("X-Api-Key")).toBe("admin-key");
+      expect(received[0]?.body).toEqual({
+        person: { email: "ana@casa.pt", name: "Ana Ferreira", language: "pt" },
+        account: { name: "Casa Ferreira", products: ["cellar", "menu"] },
+      });
+    });
+
+    it("resends with only the email, saying the account existed", async () => {
+      // given
+      api.use(answer("post", invites, invited({ created: false, products: [] })));
+
+      // when
+      const { stdout } = await run(["--email", "ana@casa.pt"]);
+
+      // then
+      expect(received[0]?.body).toEqual({ person: { email: "ana@casa.pt", language: "pt" } });
+      expect(stdout).toContain("(existing). Products on: none.");
+    });
+
+    it("prints the API's response with --json", async () => {
+      // given
+      api.use(answer("post", invites, invited()));
+
+      // when
+      const { stdout } = await run([...ana, "--json"]);
+
+      // then
+      expect(JSON.parse(stdout)).toEqual(invited());
+    });
+
+    it("sends the language given", async () => {
+      // given
+      api.use(answer("post", invites, invited()));
+
+      // when
+      await run(["--email", "ana@casa.pt", "--language", "en"]);
+
+      // then
+      expect(received[0]?.body).toEqual({ person: { email: "ana@casa.pt", language: "en" } });
+    });
+
+    it("never asks, at a terminal", async () => {
+      // given
+      atTerminal(true);
+      api.use(answer("post", invites, invited()));
+
+      // when
+      await run(["--email", "ana@casa.pt"]);
+
+      // then
+      expect(input).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("refused before anything is sent", () => {
+    it("exits 2 without --email, when it doesn't ask", async () => {
+      // when
+      const { stderr, error } = await run(["--products", "cellar"]);
+
+      // then
+      expect(withoutAddress(stderr)).toBe("--email: required\n");
+      expect(error?.oclif?.exit).toBe(2);
+      expect(received).toEqual([]);
+    });
+
+    it("exits 2 for a key that isn't a product's", async () => {
+      // when
+      const { stderr, error } = await run([
+        "--email",
+        "ana@casa.pt",
+        "--products",
+        "cellar,billing",
+      ]);
+
+      // then
+      expect(withoutAddress(stderr)).toBe("--products: billing isn't a product\n");
+      expect(error?.oclif?.exit).toBe(2);
+    });
+
+    it("exits 2 for a language that's neither pt nor en", async () => {
+      // when
+      const { stderr, error } = await run(["--email", "ana@casa.pt", "--language", "fr"]);
+
+      // then
+      expect(withoutAddress(stderr)).toBe("--language: must be pt or en\n");
+      expect(error?.oclif?.exit).toBe(2);
+    });
+
+    it("never asks under --json, and refuses with the code", async () => {
+      // given
+      atTerminal(true);
+
+      // when
+      const { stderr, error } = await run(["--json"]);
+
+      // then
+      expect(input).not.toHaveBeenCalled();
+      expect(JSON.parse(withoutAddress(stderr))).toEqual({
+        code: "email.required",
+        title: "--email: required",
+      });
+      expect(error?.oclif?.exit).toBe(2);
+    });
+  });
+
+  describe("refused by the API", () => {
+    it("exits 1 with each field's sentence, naming its flag, and the trace", async () => {
+      // given
+      api.use(
+        refuse("post", invites, 422, "request.invalid", [
+          { field: "person.name", code: "identity.person.name.required" },
+          {
+            field: "account.products[1]",
+            code: "account.product.invalid",
+            params: { product: "x" },
+          },
+        ]),
+      );
+
+      // when
+      const { stderr, error } = await run(["--email", "ana@casa.pt"]);
+
+      // then
+      expect(withoutAddress(stderr)).toBe(
+        "--owner-name: required, since this person is new to lume\n--products: x isn't a product\nTrace: 4bf92f3577b34da6a3ce929d0e0e4736\n",
+      );
+      expect(error?.oclif?.exit).toBe(1);
+    });
+
+    it("exits 1 with the sentence for a refusal that isn't a field's", async () => {
+      // given
+      api.use(refuse("post", invites, 409, "account.invite.in_progress"));
+
+      // when
+      const { stderr, error } = await run(["--email", "ana@casa.pt"]);
+
+      // then
+      expect(stderr).toContain("Another invite for this email is running. Run this one again.\n");
+      expect(error?.oclif?.exit).toBe(1);
+    });
+
+    it("writes the problem to stderr with --json", async () => {
+      // given
+      api.use(refuse("post", invites, 401, "auth.required"));
+
+      // when
+      const { stdout, stderr, error } = await run(["--email", "ana@casa.pt", "--json"]);
+
+      // then
+      expect(stdout).toBe("");
+      expect(JSON.parse(withoutAddress(stderr))).toEqual({
+        status: 401,
+        code: "auth.required",
+        params: {},
+        errors: [],
+      });
+      expect(error?.oclif?.exit).toBe(1);
+    });
+
+    it("exits 3 when the API can't be reached", async () => {
+      // given
+      api.use(http.post(`${apiUrl}${invites}`, () => HttpResponse.error()));
+
+      // when
+      const { stderr, error } = await run(["--email", "ana@casa.pt"]);
+
+      // then
+      expect(stderr).toContain(
+        "Couldn't reach the API at http://api.test. Check your connection and try again.",
+      );
+      expect(error?.oclif?.exit).toBe(3);
+    });
+
+    it("exits 3 when the API fails", async () => {
+      // given
+      api.use(refuse("post", invites, 500, "server.error"));
+
+      // when
+      const { stderr, error } = await run(["--email", "ana@casa.pt"]);
+
+      // then
+      expect(stderr).toContain("The API failed. Look the trace up in Grafana.\nTrace: ");
+      expect(error?.oclif?.exit).toBe(3);
+    });
+  });
+
+  describe("with no flags, at a terminal", () => {
+    beforeEach(() => {
+      atTerminal(true);
+      api.use(answer("post", invites, invited()));
+    });
+
+    it("asks for each flag and sends the answers", async () => {
+      // given
+      vi.mocked(input)
+        .mockResolvedValueOnce(" ana@casa.pt ")
+        .mockResolvedValueOnce("Ana Ferreira")
+        .mockResolvedValueOnce("Casa Ferreira");
+      vi.mocked(select).mockResolvedValueOnce("en");
+      vi.mocked(checkbox).mockResolvedValueOnce(["cellar"]);
+
+      // when
+      const { stdout } = await run([]);
+
+      // then
+      expect(received[0]?.body).toEqual({
+        person: { email: "ana@casa.pt", name: "Ana Ferreira", language: "en" },
+        account: { name: "Casa Ferreira", products: ["cellar"] },
+      });
+      expect(stdout).toContain("Invited ana@casa.pt.");
+    });
+
+    it("sends blank names as none", async () => {
+      // given
+      vi.mocked(input)
+        .mockResolvedValueOnce("ana@casa.pt")
+        .mockResolvedValueOnce("  ")
+        .mockResolvedValueOnce("");
+      vi.mocked(select).mockResolvedValueOnce("pt");
+      vi.mocked(checkbox).mockResolvedValueOnce([]);
+
+      // when
+      await run([]);
+
+      // then
+      expect(received[0]?.body).toEqual({ person: { email: "ana@casa.pt", language: "pt" } });
+    });
+
+    it("offers every product the client knows, with pt selected for the language", async () => {
+      // given
+      vi.mocked(input).mockResolvedValue("ana@casa.pt");
+      vi.mocked(select).mockResolvedValueOnce("pt");
+      vi.mocked(checkbox).mockResolvedValueOnce([]);
+
+      // when
+      await run([]);
+
+      // then
+      expect(vi.mocked(select).mock.calls[0]?.[0]).toMatchObject({ default: "pt" });
+      const offered = vi.mocked(checkbox).mock.calls[0]?.[0].choices;
+      expect(offered).toContainEqual({ value: "cellar" });
+      expect(offered).toContainEqual({ value: "restaurant-apps" });
+    });
+
+    it("checks the email and the names before anything is sent", async () => {
+      // given
+      vi.mocked(input).mockResolvedValue("ana@casa.pt");
+      vi.mocked(select).mockResolvedValueOnce("pt");
+      vi.mocked(checkbox).mockResolvedValueOnce([]);
+
+      // when
+      await run([]);
+
+      // then
+      const [email, ownerName, accountName] = vi
+        .mocked(input)
+        .mock.calls.map(([it]) => it.validate);
+      expect(email?.("")).toBe("required");
+      expect(email?.("not-an-address")).toBe("not a valid address");
+      expect(email?.("ana@casa.pt")).toBe(true);
+      expect(ownerName?.("a".repeat(81))).toBe("over 80 characters");
+      expect(ownerName?.("")).toBe(true);
+      expect(accountName?.("a".repeat(81))).toBe("over 80 characters");
+    });
+  });
+});

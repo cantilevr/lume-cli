@@ -7,7 +7,9 @@ How a command is named, what it takes, and how its code is laid out.
 - The tool is `lume`. A command is the thing it acts on, then the action: `lume products on`,
   `lume accounts list`. `lume invite` stands alone, as the one command that creates an account and a
   person.
-- Every input is a flag; there are no positional arguments and no prompts.
+- Every input is a flag; there are no positional arguments.
+- A command run with none of its flags, at a terminal and without `--json`, asks for each one, as its
+  doc says. Otherwise it never asks, and a missing flag is refused as usual.
 - A flag says what it names: `--owner-name` and `--account-name`, never a bare `--name`.
 - A list is one flag with commas, the same everywhere: `--products cellar,menu`.
 - An account is named by its id, `--account <uuid>`. `lume invite` and `lume accounts list` print it.
@@ -24,6 +26,9 @@ src/
     products/off.ts
     accounts/list.ts
   lume-command.ts           LumeCommand, the base every command extends
+  invite/
+    request.ts              the invite's request, from its flags or its answers
+    questions.ts            what `lume invite` asks
   api/
     config.ts               LUME_API_KEY, LUME_API_URL, the production address
     client.ts               the admin client, made from the config
@@ -46,6 +51,7 @@ classDiagram
     +enableJsonFlag$ true
     #AdminClient api
     +init()
+    #isAsking() boolean
     +catch(error)
   }
   class ProductsOn {
@@ -62,7 +68,8 @@ classDiagram
 
 - `LumeCommand.init` reads the configuration, says which address it's calling when it isn't
   production, and makes the client, as `this.api`.
-  Until `lume invite` brings the admin client, commands get the configuration as `this.apiConfig`.
+- `LumeCommand.isAsking()` says whether a command asks: none of its flags, at a terminal, without
+  `--json`.
 - `LumeCommand.catch` turns whatever a command throws into a `Failure`: its sentence or problem JSON on
   stderr, the trace line, and its exit code (see `output.md`).
 - `--json` is oclif's own flag. `run` returns the command's result, which oclif prints under `--json`;

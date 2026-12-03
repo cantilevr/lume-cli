@@ -8,6 +8,7 @@ Engineering conventions.
 | Runtime and packages | Node 24 LTS, pnpm |
 | Language | TypeScript, `strict` |
 | Lint and format | ESLint, with typescript-eslint, and Prettier |
+| Questions at a terminal | `@inquirer/prompts` |
 | Tests | Vitest, with `@oclif/test` and MSW |
 
 ## Code style

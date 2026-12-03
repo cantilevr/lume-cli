@@ -10,6 +10,8 @@ request merges.
 | Completeness | Every refusal code the admin client lists, and the `client.` codes, has a sentence | One test reading the generated client's codes, so a new code fails CI when the client is upgraded |
 
 - Most tests are command tests.
+- A command that asks is tested with `@inquirer/prompts` mocked, each question answered by the test,
+  and stdin marked as a terminal.
 - Lint rules aren't tested: they're the linter's.
 - Retries and keys aren't tested here: they're the client's, tested in `lume-api`.
 - Nothing runs against a real API in CI. The client's generated types catch a change of shape, and
