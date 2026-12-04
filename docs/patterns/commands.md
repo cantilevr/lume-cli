@@ -32,6 +32,11 @@ src/
   products/
     flags.ts                `--account` and `--products`, shared by `on` and `off`
     request.ts              the flags checked against the client's schema, before anything is sent
+  accounts/
+    flags.ts                `--limit`, `--after` and `--all`
+    request.ts              `--limit` checked against the client's schema, before anything is sent
+    page.ts                 a page's items and next, and every page under `--all`
+    table.ts                an account as a row of the table
   api/
     config.ts               LUME_API_KEY, LUME_API_URL, the production address
     client.ts               the admin client, made from the config
