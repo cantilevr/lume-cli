@@ -21,9 +21,9 @@ const casa = account();
 const tasca = account({
   id: "0193b0c5-0000-7000-8000-000000000002",
   name: "Tasca do Rui",
-  owners: ["rui@tasca.pt", "zé@tasca.pt"],
+  owners: ["rui@tasca.pt", "ze@tasca.pt"],
   products: [],
-  openedAt: "2026-12-03T23:30:00Z",
+  openedAt: "2026-12-03T23:30:00-02:00",
 });
 const adega = account({
   id: "0193b0c6-0000-7000-8000-000000000003",
@@ -94,7 +94,7 @@ describe("lume accounts list", () => {
       expect(stdout.split("\n")).toEqual([
         "ID                                    NAME           OWNERS                     PRODUCTS      OPENED",
         "0193b0c4-7d1e-7c3a-9f2e-5a8d1e2f3a4b  Casa Ferreira  ana@casa.pt                cellar, menu  2026-12-02",
-        "0193b0c5-0000-7000-8000-000000000002  Tasca do Rui   rui@tasca.pt, zé@tasca.pt                2026-12-03",
+        "0193b0c5-0000-7000-8000-000000000002  Tasca do Rui   rui@tasca.pt, ze@tasca.pt                2026-12-04",
         "",
       ]);
     });
@@ -110,15 +110,15 @@ describe("lume accounts list", () => {
       expect(stdout).toBe("ID  NAME  OWNERS  PRODUCTS  OPENED\n");
     });
 
-    it("sends --limit and --after as they were typed", async () => {
+    it.each([["1"], ["200"]])("sends --limit %s and --after as they were typed", async (limit) => {
       // given
       api.use(answer("get", accounts, accountsPage(), 200));
 
       // when
-      await run(["--limit", "200", "--after", cursor]);
+      await run(["--limit", limit, "--after", cursor]);
 
       // then
-      expect(received.map((it) => it.query)).toEqual([{ limit: "200", after: cursor }]);
+      expect(received.map((it) => it.query)).toEqual([{ limit, after: cursor }]);
     });
 
     it("writes the More line to stderr when there's another page", async () => {
@@ -176,7 +176,7 @@ describe("lume accounts list", () => {
         { limit: "200", after: "c1" },
         { limit: "200", after: "c2" },
       ]);
-      expect(stdout.split("\n").map((it) => it.slice(38, 51).trim())).toEqual([
+      expect(stdout.split("\n").map((it) => it.split(/ {2,}/)[1] ?? "")).toEqual([
         "NAME",
         "Adega Nova",
         "Casa Ferreira",
@@ -202,17 +202,21 @@ describe("lume accounts list", () => {
       expect(JSON.parse(stdout)).toEqual({ items: [adega, casa, tasca], next: null });
     });
 
-    it.each([[["--all", "--limit", "10"]], [["--all", "--after", cursor]]])(
-      "exits 2, sending nothing, for %j",
-      async (argv) => {
-        // when
-        const { error } = await run(argv);
+    it.each([
+      [["--all", "--limit", "10"], "--limit=10 cannot also be provided when using --all"],
+      [["--all", "--after", cursor], `--after=${cursor} cannot also be provided when using --all`],
+    ])("exits 2, sending nothing, for %j", async (argv, sentence) => {
+      // when
+      const { stderr, error } = await run([...argv, "--json"]);
 
-        // then
-        expect(received).toEqual([]);
-        expect(error?.oclif?.exit).toBe(2);
-      },
-    );
+      // then
+      expect(received).toEqual([]);
+      expect(JSON.parse(withoutAddress(stderr))).toEqual({
+        code: "cli.flag.invalid",
+        title: sentence,
+      });
+      expect(error?.oclif?.exit).toBe(2);
+    });
   });
 
   describe("checked before sending", () => {

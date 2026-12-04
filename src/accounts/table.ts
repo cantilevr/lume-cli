@@ -13,6 +13,6 @@ function row(account: AdminAccountResponse): string[] {
     account.name,
     account.owners.join(", "),
     account.products.join(", "),
-    account.openedAt.slice(0, 10),
+    new Date(account.openedAt).toISOString().slice(0, 10),
   ];
 }

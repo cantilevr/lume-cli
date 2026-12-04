@@ -19,8 +19,8 @@ Lists every account, sorted by name, with its owners' emails, its products and w
 
 ```
 $ lume accounts list
-ID                                    NAME           OWNERS        PRODUCTS      OPENED
-0193b0c4-7d1e-7c3a-9f2e-5a8d1e2f3a4b  Casa Ferreira  ana@casa.pt   cellar, menu  2026-12-02
+ID                                    NAME           OWNERS       PRODUCTS      OPENED
+0193b0c4-7d1e-7c3a-9f2e-5a8d1e2f3a4b  Casa Ferreira  ana@casa.pt  cellar, menu  2026-12-02
 More: --after eyJuYW1lIjoiQ2FzYSBGZXJyZWlyYSJ9
 ```
 

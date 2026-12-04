@@ -84,7 +84,8 @@ classDiagram
 - `--json` is oclif's own flag. `run` returns the command's result, which oclif prints under `--json`;
   otherwise the command prints its human form.
 - A command holds its flags, its examples, its calls and how its success reads. It never catches an
-  error, sets an exit code, or writes to stdout or stderr except through `this.log`.
+  error, sets an exit code, or writes to stdout or stderr except through `this.log`, and
+  `this.logToStderr` for what isn't the result.
 
 ```ts
 export default class ProductsOn extends LumeCommand {

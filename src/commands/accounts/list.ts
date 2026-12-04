@@ -1,6 +1,6 @@
 import { accountsListFlags } from "#/accounts/flags.js";
 import { type AccountsPage, everyAccount, pageOf } from "#/accounts/page.js";
-import { pageFrom } from "#/accounts/request.js";
+import { type PageFlags, pageFrom } from "#/accounts/request.js";
 import { accountsTable } from "#/accounts/table.js";
 import { LumeCommand } from "#/lume-command.js";
 
@@ -25,8 +25,7 @@ export default class AccountsList extends LumeCommand {
     return page;
   }
 
-  private async onePage(flags: { limit?: number; after?: string }): Promise<AccountsPage> {
-    const request = pageFrom({ limit: flags.limit, after: flags.after });
-    return pageOf(await this.api.listAccounts(request));
+  private async onePage(flags: PageFlags): Promise<AccountsPage> {
+    return pageOf(await this.api.listAccounts(pageFrom(flags)));
   }
 }
