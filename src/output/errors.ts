@@ -35,6 +35,7 @@ const sentences: Record<string, Sentence> = {
     "The same command is still running. Wait a minute, then run it again.",
   "command.already_done": () =>
     "It was done, but its answer was lost. Check with `lume accounts list`.",
+  "account.account.not_found": () => "No account has that id. Check it with `lume accounts list`.",
   "account.invite.in_progress": () =>
     "Another invite for this email is running. Run this one again.",
 };
@@ -58,6 +59,7 @@ const flags: Record<string, string> = {
   "person.language": "--language",
   "account.name": "--account-name",
   "account.products[]": "--products",
+  product: "--products",
 };
 
 export const sentenceCodes = [

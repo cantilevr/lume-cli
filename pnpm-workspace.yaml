@@ -1,2 +1,2 @@
 minimumReleaseAgeExclude:
-  - "@cantilevr/lume-api-admin-client@1.0.0"
+  - "@cantilevr/lume-api-admin-client@1.5.0"

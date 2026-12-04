@@ -1,11 +1,18 @@
-import { configure, inviteOwner } from "@cantilevr/lume-api-admin-client";
+import {
+  configure,
+  inviteOwner,
+  turnProductOff,
+  turnProductOn,
+} from "@cantilevr/lume-api-admin-client";
 import type { ApiConfig } from "#/api/config.js";
 
 export type AdminClient = {
   inviteOwner: typeof inviteOwner;
+  turnProductOn: typeof turnProductOn;
+  turnProductOff: typeof turnProductOff;
 };
 
 export function adminClient(config: ApiConfig): AdminClient {
   configure({ baseUrl: config.url, headers: { "X-Api-Key": config.key } });
-  return { inviteOwner };
+  return { inviteOwner, turnProductOn, turnProductOff };
 }

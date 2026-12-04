@@ -49,6 +49,7 @@ Trace: 4bf92f3577b34da6a3ce929d0e0e4736
 | Code | Exit | Sentence |
 |---|---|---|
 | `cli.api_key.missing` | 2 | Set LUME_API_KEY to the admin key. |
+| `cli.flag.invalid` | 2 | `<flag>: <what's wrong>`, one line per problem, found before anything was sent |
 | `client.api.unreachable` | 3 | Couldn't reach the API at `<address>`. Check your connection and try again. |
 | `client.api.unexpected` | 3 | The API gave an answer this tool can't read. Try again; if it keeps happening, report it. |
 | `server.error` | 3 | The API failed. Look the trace up in Grafana. |
