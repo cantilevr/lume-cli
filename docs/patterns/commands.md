@@ -29,6 +29,9 @@ src/
   invite/
     request.ts              the invite's request, from its flags or its answers
     questions.ts            what `lume invite` asks
+  products/
+    flags.ts                `--account` and `--products`, shared by `on` and `off`
+    request.ts              the flags checked against the client's schema, before anything is sent
   api/
     config.ts               LUME_API_KEY, LUME_API_URL, the production address
     client.ts               the admin client, made from the config
@@ -82,14 +85,15 @@ classDiagram
 export default class ProductsOn extends LumeCommand {
   static description = "Turn products on for an account";
   static examples = ["<%= config.bin %> products on --account 0193... --products cellar,menu"];
-  static flags = { account: accountFlag(), products: productsFlag() };
+  static flags = productsFlags;
 
-  async run() {
+  async run(): Promise<ProductResult[]> {
     const { flags } = await this.parse(ProductsOn);
-    const done = [];
-    for (const product of flags.products) {
-      await this.api.turnProductOn(flags.account, product);
-      this.log(`${product} on for ${flags.account}`);
+    const { account, products } = productsFrom(flags, schemas.TurnProductOnParams);
+    const done: ProductResult[] = [];
+    for (const product of products) {
+      await this.api.turnProductOn(account, product);
+      this.log(`${product} on for ${account}`);
       done.push({ product, on: true });
     }
     return done;

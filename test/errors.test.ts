@@ -81,6 +81,12 @@ describe("the sentences", () => {
       1,
     ],
     [
+      404,
+      "account.account.not_found",
+      "No account has that id. Check it with `lume accounts list`.",
+      1,
+    ],
+    [
       409,
       "account.invite.in_progress",
       "Another invite for this email is running. Run this one again.",
@@ -138,7 +144,13 @@ describe("the sentences", () => {
       {},
       "account.whatsapp: the API refused it with `account.whatsapp.invalid`, which this lume-cli doesn't know. Upgrade it: `npm i -g @cantilevr/lume-cli`.",
     ],
-  ])("answers %s's %s as invite.md says", (field, code, params, sentence) => {
+    [
+      "product",
+      "account.product.invalid",
+      { product: "billing" },
+      "--products: billing isn't a product",
+    ],
+  ])("answers %s's %s as the command docs say", (field, code, params, sentence) => {
     // then
     expect(fieldRefusal(field, code, params)).toBe(sentence);
   });

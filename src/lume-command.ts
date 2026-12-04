@@ -1,5 +1,5 @@
 import { LumeApiError } from "@cantilevr/lume-api-admin-client";
-import { Command, ux } from "@oclif/core";
+import { Command, Errors, ux } from "@oclif/core";
 import { type AdminClient, adminClient } from "#/api/client.js";
 import { type ApiConfig, readApiConfig } from "#/api/config.js";
 import { failureOf } from "#/output/errors.js";
@@ -52,6 +52,9 @@ export abstract class LumeCommand extends Command {
     if (error instanceof LumeApiError) {
       return failureOf(error, this.apiConfig.url);
     }
+    if (this.jsonEnabled() && isFlagError(error)) {
+      return new Failure("cli.flag.invalid", 2, flagProblems(error));
+    }
     return undefined;
   }
 
@@ -65,4 +68,16 @@ export abstract class LumeCommand extends Command {
       ux.stderr(`Trace: ${failure.traceId}`);
     }
   }
+}
+
+function isFlagError(error: Error): error is Errors.CLIError {
+  return error instanceof Errors.CLIError && "parse" in error;
+}
+
+function flagProblems(error: Errors.CLIError): string {
+  return error.message
+    .split("\n")
+    .map((it) => it.trim())
+    .filter((it) => it !== "" && !/^The following errors? occurred:$|^See more help with/.test(it))
+    .join("\n");
 }
