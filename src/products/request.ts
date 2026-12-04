@@ -17,27 +17,34 @@ export type ProductResult = {
   on: boolean;
 };
 
-const params = schemas.TurnProductOnParams.shape;
+export type ProductsSchema = typeof schemas.TurnProductOnParams;
 
-export function productsFrom(flags: ProductsFlags): ProductsRequest {
+export function productsFrom(flags: ProductsFlags, schema: ProductsSchema): ProductsRequest {
+  const { accountId, product } = schema.shape;
   const account = flags.account.trim();
   const keys = flags.products.map((it) => it.trim());
-  const problems = [...accountProblems(account), ...keys.flatMap(productProblems)];
+  const problems = [
+    ...accountProblems(account, accountId),
+    ...keys.flatMap((it) => productProblems(it, product)),
+  ];
   if (problems.length > 0) {
     throw new Failure("cli.flag.invalid", 2, problems.join("\n"));
   }
-  return { account, products: keys.map((it) => params.product.parse(it)) };
+  return { account, products: keys.map((it) => product.parse(it)) };
 }
 
-function accountProblems(account: string): string[] {
-  return params.accountId.safeParse(account).success ? [] : ["--account: not an account id"];
+function accountProblems(
+  account: string,
+  accountId: ProductsSchema["shape"]["accountId"],
+): string[] {
+  return accountId.safeParse(account).success ? [] : ["--account: not an account id"];
 }
 
-function productProblems(key: string): string[] {
+function productProblems(key: string, product: ProductsSchema["shape"]["product"]): string[] {
   if (key === "") {
     return [`--products: ${fieldSentence("account.product.required")}`];
   }
-  if (!params.product.safeParse(key).success) {
+  if (!product.safeParse(key).success) {
     return [`--products: ${fieldSentence("account.product.invalid", { product: key })}`];
   }
   return [];

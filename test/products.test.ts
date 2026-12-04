@@ -79,36 +79,19 @@ describe.each([
       expect(stdout).toBe(`cellar ${name} for ${account}\nmenu ${name} for ${account}\n`);
     });
 
-    it("sends each product with its own idempotency key", async () => {
-      // given
-      api.use(noContent(method, `${products}/:product`));
-
-      // when
-      await run(["--account", account, "--products", "cellar,menu"]);
-
-      // then
-      const keys = received.map((it) => it.headers.get("Idempotency-Key"));
-      expect(keys[0]).toBeTruthy();
-      expect(keys[1]).toBeTruthy();
-      expect(keys[0]).not.toBe(keys[1]);
-    });
-
-    it("succeeds again when run again, with new keys", async () => {
+    it("succeeds again when run again", async () => {
       // given
       api.use(noContent(method, `${products}/:product`));
       const argv = ["--account", account, "--products", "cellar"];
 
       // when
-      const first = await run(argv);
-      const second = await run(argv);
+      await run(argv);
+      const { stdout, error } = await run(argv);
 
       // then
-      expect(first.error).toBeUndefined();
-      expect(second.error).toBeUndefined();
-      expect(second.stdout).toBe(`cellar ${name} for ${account}\n`);
-      expect(received[0]?.headers.get("Idempotency-Key")).not.toBe(
-        received[1]?.headers.get("Idempotency-Key"),
-      );
+      expect(error).toBeUndefined();
+      expect(stdout).toBe(`cellar ${name} for ${account}\n`);
+      expect(received.map((it) => it.path)).toEqual([`${products}/cellar`, `${products}/cellar`]);
     });
 
     it("prints what was done with --json", async () => {

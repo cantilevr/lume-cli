@@ -1,3 +1,4 @@
+import { schemas } from "@cantilevr/lume-api-admin-client";
 import { LumeCommand } from "#/lume-command.js";
 import { productsFlags } from "#/products/flags.js";
 import { type ProductResult, productsFrom } from "#/products/request.js";
@@ -13,7 +14,7 @@ export default class ProductsOn extends LumeCommand {
 
   async run(): Promise<ProductResult[]> {
     const { flags } = await this.parse(ProductsOn);
-    const { account, products } = productsFrom(flags);
+    const { account, products } = productsFrom(flags, schemas.TurnProductOnParams);
     const done: ProductResult[] = [];
     for (const product of products) {
       await this.api.turnProductOn(account, product);
