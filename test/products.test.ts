@@ -247,6 +247,19 @@ describe.each([
       expect(error?.oclif?.exit).toBe(2);
     });
 
+    it("writes the missing flag as the tool's own code with --json, and nothing to stdout", async () => {
+      // when
+      const { stdout, stderr, error } = await run(["--account", account, "--json"]);
+
+      // then
+      expect(stdout).toBe("");
+      expect(JSON.parse(withoutAddress(stderr))).toEqual({
+        code: "cli.flag.invalid",
+        title: "Missing required flag products",
+      });
+      expect(error?.oclif?.exit).toBe(2);
+    });
+
     it.each([[["--account", account]], [["--products", "cellar"]]])(
       "exits 2 without a required flag, given only %j",
       async (argv) => {
