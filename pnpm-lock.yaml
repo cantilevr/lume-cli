@@ -186,8 +186,8 @@ importers:
   .:
     dependencies:
       '@cantilevr/lume-api-admin-client':
-        specifier: 1.5.0
-        version: 1.5.0(zod@4.6.7)
+        specifier: 1.6.0
+        version: 1.6.0(zod@4.6.7)
       '@inquirer/prompts':
         specifier: 8.8.1
         version: 8.8.1(@types/node@24.19.4)
@@ -328,8 +328,8 @@ packages:
   '@cacheable/utils@2.5.0':
     resolution: {integrity: sha512-buipgOVDkkPXNR5+xBpDw7Zk2n1EvU7qBJCNUcL7rhQ//kfpOXPAvQ511Os0vpLYJ1pZnvudNytkQt2hst3wqA==}
 
-  '@cantilevr/lume-api-admin-client@1.5.0':
-    resolution: {integrity: sha512-7oY/ebyynvC+nwjAvICejrvLcsYCHDEzfqiehRlI13xbZjAdeOFYvDnqegJLrwJWD6uTC3LkBT5WwjwpP0lcaA==, tarball: https://npm.pkg.github.com/download/@cantilevr/lume-api-admin-client/1.5.0/82ddb96d527b6a38e6b639e78ad267a6023f4425}
+  '@cantilevr/lume-api-admin-client@1.6.0':
+    resolution: {integrity: sha512-01lutKfMF2xskl1qFwNztGCvrxa8/ZOkq0uCrMdTujpOamcHyAQT8+kKkNIgAj5yjHYc0q36zzjCN79G8qYTFA==, tarball: https://npm.pkg.github.com/download/@cantilevr/lume-api-admin-client/1.6.0/ec80a83d186a3e732610596d94a7d7158bff5e45}
     peerDependencies:
       zod: ^4.6.7
 
@@ -2447,7 +2447,7 @@ snapshots:
       hashery: 1.5.1
       keyv: 5.6.0
 
-  '@cantilevr/lume-api-admin-client@1.5.0(zod@4.6.7)':
+  '@cantilevr/lume-api-admin-client@1.6.0(zod@4.6.7)':
     dependencies:
       uuid: 14.0.3
       zod: 4.6.7

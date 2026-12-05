@@ -144,6 +144,13 @@ describe("the sentences", () => {
       {},
       "account.whatsapp: the API refused it with `account.whatsapp.invalid`, which this lume-cli doesn't know. Upgrade it: `npm i -g @cantilevr/lume-cli`.",
     ],
+    ["limit", "paging.limit.invalid", { min: 1, max: 200 }, "--limit: from 1 to 200"],
+    [
+      "after",
+      "paging.cursor.invalid",
+      {},
+      "--after: not a cursor this list gave. Start again without `--after`.",
+    ],
     [
       "product",
       "account.product.invalid",

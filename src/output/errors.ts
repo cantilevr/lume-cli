@@ -51,6 +51,8 @@ const fieldSentences: Record<string, Sentence> = {
   "account.name.required": () => "required, since this email owns no account yet",
   "account.product.required": () => "a product's key can't be blank",
   "account.product.invalid": (params) => `${String(params.product)} isn't a product`,
+  "paging.limit.invalid": (params) => `from ${String(params.min)} to ${String(params.max)}`,
+  "paging.cursor.invalid": () => "not a cursor this list gave. Start again without `--after`.",
 };
 
 const flags: Record<string, string> = {
@@ -60,6 +62,8 @@ const flags: Record<string, string> = {
   "account.name": "--account-name",
   "account.products[]": "--products",
   product: "--products",
+  limit: "--limit",
+  after: "--after",
 };
 
 export const sentenceCodes = [
