@@ -161,6 +161,10 @@ describe("lume invite", () => {
   });
 
   describe("checked before sending", () => {
+    beforeEach(() => {
+      api.use(answer("post", invites, invited()));
+    });
+
     it.each([
       {
         bad: "an invalid email",
@@ -209,6 +213,16 @@ describe("lume invite", () => {
       // then
       expect(withoutAddress(stderr)).toBe(`${line}\n`);
       expect(stdout).toBe("");
+      expect(error?.oclif?.exit).toBe(2);
+      expect(received).toEqual([]);
+    });
+
+    it("gives a single line for an email both malformed and over 254 characters", async () => {
+      // when
+      const { stderr, error } = await run(["--email", "a".repeat(260)]);
+
+      // then
+      expect(withoutAddress(stderr)).toBe("--email: not a valid address\n");
       expect(error?.oclif?.exit).toBe(2);
       expect(received).toEqual([]);
     });
