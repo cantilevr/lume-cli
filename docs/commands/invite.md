@@ -47,10 +47,11 @@ when it has none. With `--json`, the API's response: `{"account", "created", "pr
 A field's refusal is `<flag>: <sentence>`, one line per field.
 
 The flags are checked before anything is sent, against the admin client's schema for the endpoint
-(`InviteOwnerBody`), as they would be sent: text trimmed, and a blank name left out. A flag that fails
-exits 2 as `cli.flag.invalid`, with a line for each, in the order of the flags table, and a line for
-each bad product key; nothing is sent. `--email` left out is `--email: required`, and a blank
-`--language` is `--language: must be pt or en`, as the API would answer.
+(`InviteOwnerBody`), as they would be sent: every flag trimmed, each product key too, so
+`--products "cellar, menu"` is accepted, and a blank name left out. A flag that fails exits 2 as
+`cli.flag.invalid`, with a line for each, in the order of the flags table, and a line for each bad
+product key; nothing is sent. `--email` left out is `--email: required`, and a blank `--language` is
+`--language: must be pt or en`, as the API would answer.
 
 Found by the tool, before sending (exit 2):
 

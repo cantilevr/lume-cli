@@ -123,6 +123,20 @@ describe("lume invite", () => {
       expect(received[0]?.body).toEqual({ person: { email: "ana@casa.pt", language: "en" } });
     });
 
+    it("sends a spaced language and spaced product keys trimmed", async () => {
+      // given
+      api.use(answer("post", invites, invited()));
+
+      // when
+      await run(["--email", "ana@casa.pt", "--language", " en ", "--products", "cellar, menu"]);
+
+      // then
+      expect(received[0]?.body).toEqual({
+        person: { email: "ana@casa.pt", language: "en" },
+        account: { products: ["cellar", "menu"] },
+      });
+    });
+
     it("shows the doc's examples in its help", () => {
       // then
       expect(Invite.examples).toEqual([

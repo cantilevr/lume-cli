@@ -44,9 +44,9 @@ export function inviteFrom(flags: InviteFlags): InviteRequest {
   const request = requestOf({
     email: flags.email ?? "",
     ownerName: flags["owner-name"] ?? "",
-    language: flags.language as Language | undefined,
+    language: flags.language?.trim() as Language | undefined,
     accountName: flags["account-name"] ?? "",
-    products: (flags.products ?? []) as AccountProduct[],
+    products: (flags.products ?? []).map((it) => it.trim()) as AccountProduct[],
   });
   const problems = problemsOf(request);
   if (problems.length > 0) {
