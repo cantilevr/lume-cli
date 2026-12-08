@@ -76,6 +76,13 @@ export function pages(path: string, byCursor: Record<string, AdminAccountRespons
   });
 }
 
+export function anyRequest() {
+  return http.all("*", async ({ request }) => {
+    await receive(request);
+    return new HttpResponse(null, { status: 204 });
+  });
+}
+
 export function noContent(method: "put" | "delete", path: string) {
   return http[method](`${apiUrl}${path}`, async ({ request }) => {
     await receive(request);

@@ -10,6 +10,8 @@ request merges.
 | Completeness | Every refusal code the admin client lists, and the `client.` codes, has a sentence | One test reading the generated client's codes, so a new code fails CI when the client is upgraded |
 
 - Most tests are command tests.
+- A test that checks a command sends nothing installs `anyRequest()`, which answers and records a
+  request of any method to any address, so whatever goes out shows up in `received`.
 - A command that asks is tested with `@inquirer/prompts` mocked, each question answered by the test,
   and stdin marked as a terminal.
 - Lint rules aren't tested: they're the linter's.
