@@ -24,14 +24,30 @@ jobs:
     if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.merged && github.base_ref != 'main')
     runs-on: ubuntu-latest
     steps:
-      - name: Not main
-        if: github.event_name == 'workflow_dispatch' && inputs.branch == 'main'
+      - name: Integration branch
+        id: branch
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          BRANCH: ${{ inputs.branch }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          echo "::error::main is never released: give an integration branch"
-          exit 1
+          if [[ ! "$BRANCH" =~ ^[A-Za-z0-9._-]+/[A-Za-z0-9._/-]+$ || "$BRANCH" == refs/* || "$BRANCH" == lume-* || "$BRANCH" == main ]]; then
+            echo "::error::$BRANCH is not an integration branch: give one named <a>/<b>, not a task branch, main or a ref"
+            exit 1
+          fi
+          heads=$(git ls-remote --exit-code --heads "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" "refs/heads/$BRANCH") || {
+            echo "::error::$BRANCH is not a branch of $GITHUB_REPOSITORY"
+            exit 1
+          }
+          sha=$(awk -v ref="refs/heads/$BRANCH" '$2 == ref { print $1 }' <<< "$heads")
+          if [ -z "$sha" ]; then
+            echo "::error::$BRANCH is not a branch of $GITHUB_REPOSITORY"
+            exit 1
+          fi
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v7
         with:
-          ref: ${{ github.event.pull_request.merge_commit_sha || inputs.branch }}
+          ref: ${{ github.event.pull_request.merge_commit_sha || steps.branch.outputs.sha }}
       - name: Commit
         run: echo "SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
       - uses: pnpm/action-setup@v6

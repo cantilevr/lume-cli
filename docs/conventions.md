@@ -54,7 +54,9 @@ head is released again by hand, as a merge would release it:
 `gh workflow run release.yml -f branch=<integration branch>`. The run versions the branch's head against
 the latest release, like a merge. A major needs confirming: without `-f major=true` the run fails before
 publishing anything, naming the version and why. Its release notes read
-`Rebuild of <branch> at <short sha> (<bump>)`. A run on `main` fails.
+`Rebuild of <branch> at <short sha> (<bump>)`. The branch must be an integration branch that exists, named
+`<a>/<b>` (not `main`, a task branch `lume-<n>/...`, a tag, a SHA or a `refs/` name); the run checks it,
+and releases the commit at its head, before building anything.
 
 Every pull request merges only when `check`, `commitlint` and `version` pass. The workflows read
 `@cantilevr` packages, such as the admin client, from GitHub Packages with `PACKAGES_READ_TOKEN`, a
