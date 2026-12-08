@@ -1,7 +1,7 @@
 # Conventions
 
-The tools, the rules lint enforces, and CI. What every lume repo follows is in `lume-backlog`'s
-Engineering conventions.
+The tools, the rules lint enforces, CI and Renovate. What every lume repo follows is in
+`lume-backlog`'s Engineering conventions.
 
 | Piece | Choice |
 |---|---|
@@ -67,3 +67,11 @@ release, and takes the larger of two bumps, and at least a patch:
 
 With no release yet, the version is 0.1.0. Arguments, flag types and defaults aren't compared: every
 input is a flag.
+
+## Renovate
+
+Renovate reads our `@cantilevr` packages from GitHub Packages with `PACKAGES_READ_TOKEN`, an org secret
+in Mend's developer portal holding a `read:packages` token, named in `renovate.json`'s `hostRules`. A
+new version of one of them gets a pull request of its own as soon as it's published, outside the weekly
+group of minor and patch updates; `pnpm-workspace.yaml` exempts them from pnpm's release-age wait, so
+that pull request can install it.
