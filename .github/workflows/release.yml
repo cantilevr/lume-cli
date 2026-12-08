@@ -8,6 +8,11 @@ on:
         description: The integration branch to rebuild
         required: true
         type: string
+      major:
+        description: Confirm a major version, when the rebuild computes one
+        required: false
+        type: boolean
+        default: false
 concurrency:
   group: release
   cancel-in-progress: false
@@ -41,6 +46,14 @@ jobs:
           NODE_AUTH_TOKEN: ${{ secrets.PACKAGES_READ_TOKEN }}
       - id: next
         uses: ./.github/actions/version
+      - name: Major confirmed
+        if: github.event_name == 'workflow_dispatch' && steps.next.outputs.bump == 'major' && !inputs.major
+        env:
+          VERSION: ${{ steps.next.outputs.version }}
+          REASON: ${{ steps.next.outputs.reason }}
+        run: |
+          echo "::error::The rebuild is major (v$VERSION: $REASON): run it again with major set to confirm"
+          exit 1
       - name: Publish
         env:
           NODE_AUTH_TOKEN: ${{ github.token }}
@@ -67,7 +80,7 @@ jobs:
           if [ -n "$PR" ]; then
             notes="#$PR $TITLE ($BUMP: $REASON)"
           else
-            notes="Rebuild of $BRANCH at $SHA ($BUMP: $REASON)"
+            notes="Rebuild of $BRANCH at ${SHA:0:7} ($BUMP)"
           fi
           gh release create "v$VERSION" oclif.manifest.json package.json \
             --target "$SHA" \

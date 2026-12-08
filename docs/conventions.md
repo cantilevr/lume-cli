@@ -52,8 +52,9 @@ The first and the last are lume's own rules, in `eslint/lume-plugin.ts`; the fir
 A rebased integration branch's latest release was built from its code before the rebase, so its
 head is released again by hand, as a merge would release it:
 `gh workflow run release.yml -f branch=<integration branch>`. The run versions the branch's head against
-the latest release, like a merge, and its release notes name the branch and the commit in place of a pull
-request. A run on `main` fails.
+the latest release, like a merge. A major needs confirming: without `-f major=true` the run fails before
+publishing anything, naming the version and why. Its release notes read
+`Rebuild of <branch> at <short sha> (<bump>)`. A run on `main` fails.
 
 Every pull request merges only when `check`, `commitlint` and `version` pass. The workflows read
 `@cantilevr` packages, such as the admin client, from GitHub Packages with `PACKAGES_READ_TOKEN`, a
