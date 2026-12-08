@@ -75,7 +75,11 @@ describe.each([
         [method.toUpperCase(), `${products}/cellar`, null],
         [method.toUpperCase(), `${products}/menu`, null],
       ]);
-      expect(received.map((it) => it.headers.get("X-Api-Key"))).toEqual(["admin-key", "admin-key"]);
+      expect(received.map((it) => it.headers.get("Lume-Api-Key"))).toEqual([
+        "admin-key",
+        "admin-key",
+      ]);
+      expect(received.map((it) => it.headers.get("X-Api-Key"))).toEqual([null, null]);
       expect(stdout).toBe(`cellar ${name} for ${account}\nmenu ${name} for ${account}\n`);
     });
 

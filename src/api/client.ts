@@ -15,6 +15,6 @@ export type AdminClient = {
 };
 
 export function adminClient(config: ApiConfig): AdminClient {
-  configure({ baseUrl: config.url, headers: { "X-Api-Key": config.key } });
+  configure({ baseUrl: config.url, headers: { "Lume-Api-Key": config.key } });
   return { inviteOwner, turnProductOn, turnProductOff, listAccounts };
 }

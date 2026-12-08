@@ -72,7 +72,8 @@ describe("lume accounts list", () => {
       // then
       expect(error).toBeUndefined();
       expect(received.map((it) => [it.method, it.path, it.query])).toEqual([["GET", accounts, {}]]);
-      expect(received[0]?.headers.get("X-Api-Key")).toBe("admin-key");
+      expect(received[0]?.headers.get("Lume-Api-Key")).toBe("admin-key");
+      expect(received[0]?.headers.get("X-Api-Key")).toBeNull();
       expect(stdout).toBe(
         [
           "ID                                    NAME           OWNERS       PRODUCTS      OPENED",

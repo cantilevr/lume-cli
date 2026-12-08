@@ -82,7 +82,8 @@ describe("lume invite", () => {
       expect(stdout).toBe(
         "Invited ana@casa.pt. Account 0193b0c4-7d1e-7c3a-9f2e-5a8d1e2f3a4b (new). Products on: cellar, menu. The sign-in link was emailed.\n",
       );
-      expect(received[0]?.headers.get("X-Api-Key")).toBe("admin-key");
+      expect(received[0]?.headers.get("Lume-Api-Key")).toBe("admin-key");
+      expect(received[0]?.headers.get("X-Api-Key")).toBeNull();
       expect(received[0]?.body).toEqual({
         person: { email: "ana@casa.pt", name: "Ana Ferreira" },
         account: { name: "Casa Ferreira", products: ["cellar", "menu"] },
