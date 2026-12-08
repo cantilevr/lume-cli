@@ -213,6 +213,10 @@ describe.each([
   });
 
   describe("checked before sending", () => {
+    beforeEach(() => {
+      api.use(noContent(method, `${products}/:product`));
+    });
+
     it.each([
       [["--account", "0193b0c4", "--products", "cellar"], "--account: not an account id\n"],
       [
