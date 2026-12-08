@@ -3,8 +3,16 @@
   "extends": ["config:recommended"],
   "semanticCommits": "disabled",
   "commitMessagePrefix": "LUME-0:",
+  "hostRules": [
+    {
+      "matchHost": "npm.pkg.github.com",
+      "hostType": "npm",
+      "token": "{{ secrets.PACKAGES_READ_TOKEN }}"
+    }
+  ],
   "packageRules": [
     {
+      "matchPackageNames": ["!@cantilevr/**"],
       "matchUpdateTypes": ["minor", "patch"],
       "groupName": "all non-major dependencies",
       "groupSlug": "all-minor-patch",
