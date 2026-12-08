@@ -29,6 +29,7 @@ order:
 | `--account-name` | "Account name (blank if this email already owns an account)" |
 | `--products` | A multi-select of the products the admin client knows (`AccountProduct`), with none selected |
 
+Each list stops at its ends: moving past the last choice, or above the first, stays where it is.
 A name over 80 characters is asked again. A blank name is sent as none; when it was needed, the API
 refuses it with the sentence below, as with flags.
 
