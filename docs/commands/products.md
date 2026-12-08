@@ -31,7 +31,8 @@ Run with none of its flags, at a terminal and without `--json`, it asks for both
 
 Then it turns them on or off, and prints, as with flags. It sends nothing, says so on stderr and exits
 0 when there's no account (`No account yet. Invite one with \`lume invite\`.`) or nothing to offer:
-`<name> has every product on.` for `on`, `<name> has no product on.` for `off`.
+`<name> has every product on.` for `on`, `<name> has no product on.` for `off`. Only products this
+lume-cli knows are offered, so `off` says the same for an account whose products are all newer than it.
 
 ## What it prints
 
