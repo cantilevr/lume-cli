@@ -51,9 +51,11 @@ The first and the last are lume's own rules, in `eslint/lume-plugin.ts`; the fir
 
 A rebased integration branch's latest release was built from its code before the rebase, so its
 head is released again by hand, as a merge would release it:
-`gh workflow run release.yml -f branch=<integration branch>`. The run versions the branch's head against
-the latest release, like a merge. A major needs confirming: without `-f major=true` the run fails before
-publishing anything, naming the version and why. Its release notes read
+`gh workflow run release.yml -f branch=<integration branch>`. The run compares the branch's head with
+the release on its own history, the nearest `v*` tag reachable from its head, rather than the latest
+release, which can come from another integration branch; it still bumps the version number from the
+latest release, so it stays above every existing one. A major needs confirming: without
+`-f major=true` the run fails before publishing anything, naming the version and why. Its release notes read
 `Rebuild of <branch> at <short sha> (<bump>)`. The branch must be an integration branch that exists, named
 `<a>/<b>` (not `main`, a task branch `lume-<n>/...`, a Renovate branch `renovate/...`, a tag, a SHA or a
 `refs/` name) whose head carries no `v*` tag yet; the run checks it, and releases the commit at its head,
@@ -70,7 +72,8 @@ classic token with `read:packages`, as lume-console does.
 oclif writes `oclif.manifest.json`: every command and its flags. Only CI writes it: oclif reads a local one
 in place of `dist/commands`, so it would hide every command added since. `scripts/version.ts`, through
 `.github/actions/version`, compares it and `package.json` with the files stored on the latest GitHub
-release, and takes the larger of two bumps, and at least a patch:
+release (for a rebuild, with the release on the branch's own history), and takes the larger of two
+bumps, and at least a patch:
 
 | Compared | Major | Minor |
 |---|---|---|
