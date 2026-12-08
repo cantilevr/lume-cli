@@ -104,12 +104,9 @@ function flagPosition(issue: Issue): number {
 }
 
 function problemOf(issue: Issue): string {
-  return fieldSentenceOf(fieldOf(issue), apiCodeOf(issue), { product: issue.input });
-}
-
-function apiCodeOf(issue: Issue): string {
-  const code = codeOf(issue, schemas.InviteOwnerBody);
-  return code === "language.required" ? "language.invalid" : code;
+  return fieldSentenceOf(fieldOf(issue), codeOf(issue, schemas.InviteOwnerBody), {
+    product: issue.input,
+  });
 }
 
 function fieldOf(issue: Issue): string {

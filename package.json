@@ -53,7 +53,7 @@
     "node": ">=24"
   },
   "dependencies": {
-    "@cantilevr/lume-api-admin-client": "1.6.0",
+    "@cantilevr/lume-api-admin-client": "2.0.3",
     "@inquirer/prompts": "8.8.1",
     "@oclif/core": "5.1.12",
     "zod": "4.6.7"
