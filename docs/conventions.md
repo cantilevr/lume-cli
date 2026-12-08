@@ -55,8 +55,11 @@ head is released again by hand, as a merge would release it:
 the latest release, like a merge. A major needs confirming: without `-f major=true` the run fails before
 publishing anything, naming the version and why. Its release notes read
 `Rebuild of <branch> at <short sha> (<bump>)`. The branch must be an integration branch that exists, named
-`<a>/<b>` (not `main`, a task branch `lume-<n>/...`, a tag, a SHA or a `refs/` name); the run checks it,
-and releases the commit at its head, before building anything.
+`<a>/<b>` (not `main`, a task branch `lume-<n>/...`, a Renovate branch `renovate/...`, a tag, a SHA or a
+`refs/` name) whose head carries no `v*` tag yet; the run checks it, and releases the commit at its head,
+before building anything. A failed run is recovered with "Re-run failed jobs", not by dispatching again:
+tagging is the release's last step, so a run that failed has not tagged, and the publish skips a version
+already published.
 
 Every pull request merges only when `check`, `commitlint` and `version` pass. The workflows read
 `@cantilevr` packages, such as the admin client, from GitHub Packages with `PACKAGES_READ_TOKEN`, a

@@ -31,8 +31,8 @@ jobs:
           BRANCH: ${{ inputs.branch }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          if [[ ! "$BRANCH" =~ ^[A-Za-z0-9._-]+/[A-Za-z0-9._/-]+$ || "$BRANCH" == refs/* || "$BRANCH" == lume-* || "$BRANCH" == main ]]; then
-            echo "::error::$BRANCH is not an integration branch: give one named <a>/<b>, not a task branch, main or a ref"
+          if [[ ! "$BRANCH" =~ ^[A-Za-z0-9._-]+/[A-Za-z0-9._/-]+$ || "$BRANCH" == refs/* || "$BRANCH" == lume-* || "$BRANCH" == renovate/* || "$BRANCH" == main ]]; then
+            echo "::error::$BRANCH is not an integration branch: give one named <a>/<b>, not a task or Renovate branch, main or a ref"
             exit 1
           fi
           heads=$(git ls-remote --exit-code --heads "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" "refs/heads/$BRANCH") || {
@@ -42,6 +42,12 @@ jobs:
           sha=$(awk -v ref="refs/heads/$BRANCH" '$2 == ref { print $1 }' <<< "$heads")
           if [ -z "$sha" ]; then
             echo "::error::$BRANCH is not a branch of $GITHUB_REPOSITORY"
+            exit 1
+          fi
+          tags=$(git ls-remote --tags "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" 'refs/tags/v*')
+          tag=$(awk -v sha="$sha" '$1 == sha { sub("^refs/tags/", "", $2); sub("\\^\\{\\}$", "", $2); print $2; exit }' <<< "$tags")
+          if [ -n "$tag" ]; then
+            echo "::error::$BRANCH's head $sha is already released as $tag"
             exit 1
           fi
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
