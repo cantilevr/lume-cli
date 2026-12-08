@@ -1,9 +1,5 @@
 name: version
 description: The version merging this commit releases (scripts/version.ts)
-inputs:
-  own-history:
-    description: Compare with the release on the head's own history, not the latest release
-    default: "false"
 outputs:
   version:
     value: ${{ steps.next.outputs.version }}
@@ -24,13 +20,9 @@ runs:
       shell: bash
       env:
         GH_TOKEN: ${{ github.token }}
-        OWN_HISTORY: ${{ inputs.own-history }}
       run: |
         tag=$(gh release view --json tagName -q .tagName 2>/dev/null || true)
-        compared=$tag
-        if [ "$OWN_HISTORY" = true ]; then
-          compared=$(git describe --tags --match 'v*' --abbrev=0 HEAD 2>/dev/null || echo "$tag")
-        fi
+        compared=$(git describe --tags --match 'v*' --abbrev=0 HEAD 2>/dev/null || echo "$tag")
         if [ -n "$compared" ]; then
           echo "Compared with $compared"
           mkdir -p "$RUNNER_TEMP/latest"

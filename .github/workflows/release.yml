@@ -69,8 +69,6 @@ jobs:
           NODE_AUTH_TOKEN: ${{ secrets.PACKAGES_READ_TOKEN }}
       - id: next
         uses: ./.github/actions/version
-        with:
-          own-history: ${{ github.event_name == 'workflow_dispatch' }}
       - name: Major confirmed
         if: github.event_name == 'workflow_dispatch' && steps.next.outputs.bump == 'major' && !inputs.major
         env:
