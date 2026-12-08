@@ -46,22 +46,34 @@ when it has none. With `--json`, the API's response: `{"account", "created", "pr
 
 A field's refusal is `<flag>: <sentence>`, one line per field.
 
+The flags are checked before anything is sent, against the admin client's schema for the endpoint
+(`InviteOwnerBody`), as they would be sent: every flag trimmed, each product key too, so
+`--products "cellar, menu"` is accepted, and a blank name left out. A flag that fails exits 2 as
+`cli.flag.invalid`, with a line for each, in the order of the flags table, and a line for each bad
+product key; nothing is sent. `--email` left out is `--email: required`, and a blank `--language` is
+`--language: must be pt or en`, as the API would answer.
+
+Found by the tool, before sending, as `cli.flag.invalid` (exit 2):
+
+| Flag | Sentence |
+|---|---|
+| `--email` | `--email: required` |
+| `--email` | `--email: over 254 characters` |
+| `--email` | `--email: not a valid address` |
+| `--owner-name` | `--owner-name: over 80 characters` |
+| `--language` | `--language: must be pt or en` |
+| `--account-name` | `--account-name: over 80 characters` |
+| `--products` | `--products: a product's key can't be blank` |
+| `--products` | `--products: <product> isn't a product` |
+
+From the API only (exit 1), since only it knows whether the person or the account is new, or whether
+another invite is running:
+
 | Code | Flag | Sentence |
 |---|---|---|
-| `email.required` | `--email` | required |
-| `email.too_long` | `--email` | over 254 characters |
-| `email.invalid` | `--email` | not a valid address |
-| `identity.person.name.too_long` | `--owner-name` | over 80 characters |
 | `identity.person.name.required` | `--owner-name` | required, since this person is new to lume |
-| `language.invalid` | `--language` | must be pt or en |
-| `account.name.too_long` | `--account-name` | over 80 characters |
 | `account.name.required` | `--account-name` | required, since this email owns no account yet |
-| `account.product.required` | `--products` | a product's key can't be blank |
-| `account.product.invalid` | `--products` | `<product>` isn't a product |
 | `account.invite.in_progress` | | Another invite for this email is running. Run this one again. |
-
-Flags are sent as typed, with text trimmed, and every refusal is the API's: `--email` left out is
-sent as blank, and refused as `email.required`.
 
 ## Examples
 

@@ -85,7 +85,7 @@ export function failureOf(error: LumeApiError, address: string): Failure {
   });
 }
 
-function fieldSentenceOf(field: string, code: string, params: Params = {}): string {
+export function fieldSentenceOf(field: string, code: string, params: Params = {}): string {
   return `${flagOf(field)}: ${fieldSentence(code, params)}`;
 }
 
