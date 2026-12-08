@@ -45,9 +45,21 @@ The first and the last are lume's own rules, in `eslint/lume-plugin.ts`; the fir
 | `check` | Every pull request, and pushes to `main` | Build, the format check, lint, the type check and the tests; then packs the tool, installs the tarball globally and runs `lume --help` |
 | `commitlint` | Every pull request | Checks its commits and its title, with `commitlint.config.mjs`; `.githooks/commit-msg` runs the same locally |
 | `version` | Pull requests into an integration branch | Comments the version that merging releases |
-| `release` | A pull request merged into an integration branch | Publishes `@cantilevr/lume-cli` at that version to GitHub Packages, and creates its GitHub release with `oclif.manifest.json` and `package.json` attached. Nothing reaching `main` releases |
+| `release` | A pull request merged into an integration branch, or run by hand on one | Publishes `@cantilevr/lume-cli` at that version to GitHub Packages, and creates its GitHub release with `oclif.manifest.json` and `package.json` attached. Nothing reaching `main` releases |
 | `renovate config` | Pull requests that change `renovate.json` | `renovate-config-validator --strict` |
 | `report task status` | Pull requests opened, ready for review and closed | Moves the task (see `lume-backlog`'s Development lifecycle) |
+
+A rebased integration branch's latest release was built from its code before the rebase, so its
+head is released again by hand, as a merge would release it:
+`gh workflow run release.yml -f branch=<integration branch>`. The run versions the branch's head against
+the latest release, like a merge. A major needs confirming: without `-f major=true` the run fails before
+publishing anything, naming the version and why. Its release notes read
+`Rebuild of <branch> at <short sha> (<bump>)`. The branch must be an integration branch that exists, named
+`<a>/<b>` (not `main`, a task branch `lume-<n>/...`, a Renovate branch `renovate/...`, a tag, a SHA or a
+`refs/` name) whose head carries no `v*` tag yet; the run checks it, and releases the commit at its head,
+before building anything. A failed run is recovered with "Re-run failed jobs", not by dispatching again:
+tagging is the release's last step, so a run that failed has not tagged, and the publish skips a version
+already published.
 
 Every pull request merges only when `check`, `commitlint` and `version` pass. The workflows read
 `@cantilevr` packages, such as the admin client, from GitHub Packages with `PACKAGES_READ_TOKEN`, a
