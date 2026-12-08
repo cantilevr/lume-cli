@@ -2,7 +2,7 @@ import { captureOutput } from "@oclif/test";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import ProductsOff from "#/commands/products/off.js";
 import ProductsOn from "#/commands/products/on.js";
-import { api, apiUrl, noContent, received, refuse } from "./api.js";
+import { anyRequest, api, apiUrl, noContent, received, refuse } from "./api.js";
 
 vi.mock("@cantilevr/lume-api-admin-client", async (original) => {
   const client = await original<typeof import("@cantilevr/lume-api-admin-client")>();
@@ -214,7 +214,7 @@ describe.each([
 
   describe("checked before sending", () => {
     beforeEach(() => {
-      api.use(noContent(method, `${products}/:product`));
+      api.use(anyRequest());
     });
 
     it.each([
@@ -248,6 +248,7 @@ describe.each([
       const { stderr, error } = await run(["--account", "x", "--products", "cellar", "--json"]);
 
       // then
+      expect(received).toEqual([]);
       expect(JSON.parse(withoutAddress(stderr))).toEqual({
         code: "cli.flag.invalid",
         title: "--account: not an account id",
@@ -260,6 +261,7 @@ describe.each([
       const { stdout, stderr, error } = await run(["--account", account, "--json"]);
 
       // then
+      expect(received).toEqual([]);
       expect(stdout).toBe("");
       expect(JSON.parse(withoutAddress(stderr))).toEqual({
         code: "cli.flag.invalid",
