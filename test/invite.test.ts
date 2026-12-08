@@ -13,7 +13,12 @@ vi.mock("@cantilevr/lume-api-admin-client", async (original) => {
       client.configure({ ...settings, retries: 0 }),
   };
 });
-vi.mock("@inquirer/prompts", () => ({ input: vi.fn(), select: vi.fn(), checkbox: vi.fn() }));
+vi.mock("@inquirer/prompts", () => ({
+  input: vi.fn(),
+  select: vi.fn(),
+  checkbox: vi.fn(),
+  search: vi.fn(),
+}));
 
 const root = import.meta.dirname;
 const invites = "/admin/invites";
@@ -515,7 +520,10 @@ describe("lume invite", () => {
 
       // then
       expect(vi.mocked(select).mock.calls[0]?.[0]).toMatchObject({ loop: false });
-      expect(vi.mocked(checkbox).mock.calls[0]?.[0]).toMatchObject({ loop: false });
+      expect(vi.mocked(checkbox).mock.calls[0]?.[0]).toMatchObject({
+        loop: false,
+        required: false,
+      });
     });
 
     it("asks the doc's questions, on stderr", async () => {

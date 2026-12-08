@@ -1,7 +1,8 @@
 import { AccountProduct, codeOf, Language, schemas } from "@cantilevr/lume-api-admin-client";
-import { checkbox, input, select } from "@inquirer/prompts";
+import { input, select } from "@inquirer/prompts";
 import { type InviteAnswers } from "#/invite/request.js";
 import { fieldSentence } from "#/output/errors.js";
+import { askWhichProducts } from "#/products/questions.js";
 
 const onStderr = { output: process.stderr };
 
@@ -33,14 +34,7 @@ export async function askForInvite(): Promise<InviteAnswers> {
     },
     onStderr,
   );
-  const products = await checkbox(
-    {
-      message: "Products",
-      choices: Object.values(AccountProduct).map((value) => ({ value })),
-      loop: false,
-    },
-    onStderr,
-  );
+  const products = await askWhichProducts(Object.values(AccountProduct), { isRequired: false });
   return { email, ownerName, language, accountName, products };
 }
 
