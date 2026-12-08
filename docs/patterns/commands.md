@@ -27,7 +27,7 @@ src/
     accounts/list.ts
   lume-command.ts           LumeCommand, the base every command extends
   invite/
-    request.ts              the invite's request, from its flags or its answers
+    request.ts              the invite's request, from its flags or its answers; the flags checked against the client's schema, before anything is sent
     questions.ts            what `lume invite` asks
   products/
     flags.ts                `--account` and `--products`, shared by `on` and `off`
