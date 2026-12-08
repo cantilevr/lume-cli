@@ -22,6 +22,7 @@ export async function askForInvite(): Promise<InviteAnswers> {
       message: "Language",
       choices: Object.values(Language).map((value) => ({ value })),
       default: Language.pt,
+      loop: false,
     },
     onStderr,
   );
@@ -36,6 +37,7 @@ export async function askForInvite(): Promise<InviteAnswers> {
     {
       message: "Products",
       choices: Object.values(AccountProduct).map((value) => ({ value })),
+      loop: false,
     },
     onStderr,
   );

@@ -25,9 +25,9 @@ order:
 |---|---|
 | `--email` | "Email". Required, and checked as an address before anything is sent |
 | `--owner-name` | "Owner's name (blank if they're already in lume)" |
-| `--language` | A choice of `pt` and `en`, with `pt` selected |
+| `--language` | A choice of `pt` and `en`, with `pt` selected, that stops at its ends |
 | `--account-name` | "Account name (blank if this email already owns an account)" |
-| `--products` | A multi-select of the products the admin client knows (`AccountProduct`), with none selected |
+| `--products` | A multi-select of the products the admin client knows (`AccountProduct`), with none selected, that stops at its ends |
 
 A name over 80 characters is asked again. A blank name is sent as none; when it was needed, the API
 refuses it with the sentence below, as with flags.

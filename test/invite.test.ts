@@ -416,6 +416,18 @@ describe("lume invite", () => {
       expect(offered).toContainEqual({ value: "restaurant-apps" });
     });
 
+    it("stops each list at its ends", async () => {
+      // given
+      answerTheQuestions();
+
+      // when
+      await run([]);
+
+      // then
+      expect(vi.mocked(select).mock.calls[0]?.[0]).toMatchObject({ loop: false });
+      expect(vi.mocked(checkbox).mock.calls[0]?.[0]).toMatchObject({ loop: false });
+    });
+
     it("asks the doc's questions, on stderr", async () => {
       // given
       answerTheQuestions();
