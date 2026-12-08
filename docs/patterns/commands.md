@@ -91,12 +91,22 @@ classDiagram
 ```ts
 export default class ProductsOn extends LumeCommand {
   static description = "Turn products on for an account";
-  static examples = ["<%= config.bin %> products on --account 0193... --products cellar,menu"];
+  static examples = [
+    "<%= config.bin %> products on",
+    "<%= config.bin %> products on --account 0193... --products cellar,menu",
+  ];
   static flags = productsFlags;
 
   async run(): Promise<ProductResult[]> {
     const { flags } = await this.parse(ProductsOn);
-    const { account, products } = productsFrom(flags, schemas.TurnProductOnParams);
+    const asked: Asked = this.isAsking()
+      ? await askForProducts(this.api, "on")
+      : { kind: "picked", request: productsFrom(flags, schemas.TurnProductOnParams) };
+    if (asked.kind === "nothing") {
+      this.logToStderr(asked.sentence);
+      return [];
+    }
+    const { account, products } = asked.request;
     const done: ProductResult[] = [];
     for (const product of products) {
       await this.api.turnProductOn(account, product);

@@ -26,7 +26,7 @@ Run with none of its flags, at a terminal and without `--json`, it asks for both
 
 | Flag | Asked as |
 |---|---|
-| `--account` | "Account": a search over every account, loaded through `listAccounts` 200 a page to the end. Each reads as its name and its owners (`Casa Ferreira — ana@casa.pt`), and typing keeps those whose name or an owner's email holds what's typed, case ignored. It stops at its ends |
+| `--account` | "Account": a search over every account, loaded through `listAccounts` 200 a page to the end. Each reads as its name and its owners (`Casa Ferreira — ana@casa.pt`), and typing keeps those whose name, an owner's email or that line holds what's typed, case ignored, so Tab, which fills in the line, keeps it. It stops at its ends |
 | `--products` | "Products": a multi-select of only the products that would change, with none selected, that stops at its ends and needs one. `on` offers the products the client knows (`AccountProduct`) that the account doesn't have; `off`, those it has |
 
 Then it turns them on or off, and prints, as with flags. It sends nothing, says so on stderr and exits

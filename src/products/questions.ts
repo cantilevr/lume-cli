@@ -52,11 +52,19 @@ async function askForAccount(accounts: AdminAccountResponse[]): Promise<AdminAcc
 
 function matches(account: AdminAccountResponse, term: string | undefined): boolean {
   const wanted = (term ?? "").trim().toLowerCase();
-  return [account.name, ...account.owners].some((it) => it.toLowerCase().includes(wanted));
+  return [account.name, ...account.owners, lineOf(account)].some((it) =>
+    it.toLowerCase().includes(wanted),
+  );
 }
 
 function choiceOf(account: AdminAccountResponse) {
-  return { value: account, name: `${account.name} — ${account.owners.join(", ")}` };
+  return { value: account, name: lineOf(account) };
+}
+
+function lineOf(account: AdminAccountResponse): string {
+  return [account.name, ...(account.owners.length > 0 ? [account.owners.join(", ")] : [])].join(
+    " — ",
+  );
 }
 
 function productsToTurn(account: AdminAccountResponse, turning: Turning): AccountProduct[] {

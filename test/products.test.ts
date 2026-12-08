@@ -36,6 +36,12 @@ function withoutAddress(stderr: string): string {
   return stderr.replace(`Using ${apiUrl}\n`, "");
 }
 
+function closedPrompt(): Error {
+  const closed = new Error("User force closed the prompt with SIGINT");
+  closed.name = "ExitPromptError";
+  return closed;
+}
+
 function atTerminal(stdin: boolean, stderr = stdin) {
   Object.defineProperty(process.stdin, "isTTY", { value: stdin, configurable: true });
   Object.defineProperty(process.stderr, "isTTY", { value: stderr, configurable: true });
@@ -408,7 +414,8 @@ describe.each([
       ["sofia@", ["Tasca do Rui"]],
       ["casa.pt", ["Casa Ferreira"]],
       ["adega", []],
-    ])("finds the accounts whose name or owner holds %j", async (term, names) => {
+      ["Casa Ferreira — ana@casa.pt", ["Casa Ferreira"]],
+    ])("finds the accounts whose name, owner or line holds %j", async (term, names) => {
       // given
       api.use(
         pages("/admin/accounts", { first: accountsPage({ items: [casa, tasca] }) }),
@@ -513,12 +520,45 @@ describe.each([
       expect(withoutAddress(stderr)).toBe("No account yet. Invite one with `lume invite`.\n");
     });
 
-    it("exits 130, saying nothing and sending nothing, on Ctrl-C", async () => {
+    it("shows an account with no owners by its name alone", async () => {
+      // given
+      const adega = anAccount({ name: "Adega Velha", owners: [] });
+      api.use(
+        pages("/admin/accounts", { first: accountsPage({ items: [adega] }) }),
+        noContent(method, `${products}/:product`),
+      );
+      vi.mocked(search).mockResolvedValueOnce(adega);
+      vi.mocked(checkbox).mockResolvedValueOnce([asking.offered[0]]);
+
+      // when
+      await run([]);
+
+      // then
+      const source = vi.mocked(search).mock.calls[0]?.[0].source;
+      const choices = await source?.(undefined, { signal: new AbortController().signal });
+      expect(choices).toEqual([{ value: adega, name: "Adega Velha" }]);
+    });
+
+    it("exits 130, saying nothing and sending nothing, on Ctrl-C at the account", async () => {
       // given
       api.use(pages("/admin/accounts", { first: accountsPage({ items: [casa] }) }));
-      const closed = new Error("User force closed the prompt with SIGINT");
-      closed.name = "ExitPromptError";
-      vi.mocked(search).mockRejectedValueOnce(closed);
+      vi.mocked(search).mockRejectedValueOnce(closedPrompt());
+
+      // when
+      const { stdout, stderr, error } = await run([]);
+
+      // then
+      expect(error?.oclif?.exit).toBe(130);
+      expect(withoutAddress(stderr)).toBe("");
+      expect(stdout).toBe("");
+      expect(received.map((it) => it.method)).toEqual(["GET"]);
+    });
+
+    it("exits 130, saying nothing and sending nothing, on Ctrl-C at the products", async () => {
+      // given
+      api.use(pages("/admin/accounts", { first: accountsPage({ items: [casa] }) }));
+      vi.mocked(search).mockResolvedValueOnce(casa);
+      vi.mocked(checkbox).mockRejectedValueOnce(closedPrompt());
 
       // when
       const { stdout, stderr, error } = await run([]);

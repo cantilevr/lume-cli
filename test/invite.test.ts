@@ -520,7 +520,10 @@ describe("lume invite", () => {
 
       // then
       expect(vi.mocked(select).mock.calls[0]?.[0]).toMatchObject({ loop: false });
-      expect(vi.mocked(checkbox).mock.calls[0]?.[0]).toMatchObject({ loop: false });
+      expect(vi.mocked(checkbox).mock.calls[0]?.[0]).toMatchObject({
+        loop: false,
+        required: false,
+      });
     });
 
     it("asks the doc's questions, on stderr", async () => {
