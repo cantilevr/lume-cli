@@ -3,8 +3,8 @@ import { fieldSentence } from "#/output/errors.js";
 import { Failure } from "#/output/failure.js";
 
 export type ProductsFlags = {
-  account: string;
-  products: string[];
+  account?: string;
+  products?: string[];
 };
 
 export type ProductsRequest = {
@@ -21,13 +21,15 @@ export type ProductsSchema = typeof schemas.TurnProductOnParams;
 
 export function productsFrom(flags: ProductsFlags, schema: ProductsSchema): ProductsRequest {
   const { accountId, product } = schema.shape;
-  const account = flags.account.trim();
-  const keys = flags.products.map((it) => it.trim());
+  const account = flags.account?.trim();
+  const keys = flags.products?.map((it) => it.trim());
   const problems = [
-    ...accountProblems(account, accountId),
-    ...keys.flatMap((it) => productProblems(it, product)),
+    ...(account === undefined ? ["--account: required"] : accountProblems(account, accountId)),
+    ...(keys === undefined
+      ? ["--products: required"]
+      : keys.flatMap((it) => productProblems(it, product))),
   ];
-  if (problems.length > 0) {
+  if (account === undefined || keys === undefined || problems.length > 0) {
     throw new Failure("cli.flag.invalid", 2, problems.join("\n"));
   }
   return { account, products: keys.map((it) => product.parse(it)) };

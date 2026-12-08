@@ -17,8 +17,21 @@ when it was last turned off.
 | `--products` | Required; product keys, with commas |
 
 Both are trimmed and checked before anything is sent, against the admin client's schema for the
-endpoint: the account must be an id, and each key a product the client knows. A flag that fails exits 2
-with a line for each problem, and sends nothing.
+endpoint: the account must be an id, and each key a product the client knows. A flag that fails, or is
+left out, exits 2 with a line for each problem, and sends nothing.
+
+## When it asks
+
+Run with none of its flags, at a terminal and without `--json`, it asks for both, on stderr:
+
+| Flag | Asked as |
+|---|---|
+| `--account` | "Account": a search over every account, loaded through `listAccounts` 200 a page to the end. Each reads as its name and its owners (`Casa Ferreira — ana@casa.pt`), and typing keeps those whose name or an owner's email holds what's typed, case ignored. It stops at its ends |
+| `--products` | "Products": a multi-select of only the products that would change, with none selected, that stops at its ends and needs one. `on` offers the products the client knows (`AccountProduct`) that the account doesn't have; `off`, those it has |
+
+Then it turns them on or off, and prints, as with flags. It sends nothing, says so on stderr and exits
+0 when there's no account (`No account yet. Invite one with \`lume invite\`.`) or nothing to offer:
+`<name> has every product on.` for `on`, `<name> has no product on.` for `off`.
 
 ## What it prints
 
@@ -39,7 +52,9 @@ Found by the tool, before sending, as `cli.flag.invalid` (exit 2):
 
 | Flag | Sentence |
 |---|---|
+| `--account` | `--account: required` |
 | `--account` | `--account: not an account id` |
+| `--products` | `--products: required` |
 | `--products` | `--products: a product's key can't be blank` |
 | `--products` | `--products: <product> isn't a product` |
 
@@ -53,6 +68,10 @@ From the API (exit 1):
 ## Examples
 
 ```
+lume products on
 lume products on --account 0193b0c4-7d1e-7c3a-9f2e-5a8d1e2f3a4b --products cellar,menu
+lume products off
 lume products off --account 0193b0c4-7d1e-7c3a-9f2e-5a8d1e2f3a4b --products menu
 ```
+
+The first and third ask for the account and the products.

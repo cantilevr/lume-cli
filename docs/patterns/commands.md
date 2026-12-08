@@ -32,6 +32,7 @@ src/
   products/
     flags.ts                `--account` and `--products`, shared by `on` and `off`
     request.ts              the flags checked against the client's schema, before anything is sent
+    questions.ts            what `on` and `off` ask; the products' multi-select, which `lume invite` asks too
   accounts/
     flags.ts                `--limit`, `--after` and `--all`
     request.ts              `--limit` checked against the client's schema, before anything is sent

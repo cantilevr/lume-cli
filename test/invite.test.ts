@@ -13,7 +13,12 @@ vi.mock("@cantilevr/lume-api-admin-client", async (original) => {
       client.configure({ ...settings, retries: 0 }),
   };
 });
-vi.mock("@inquirer/prompts", () => ({ input: vi.fn(), select: vi.fn(), checkbox: vi.fn() }));
+vi.mock("@inquirer/prompts", () => ({
+  input: vi.fn(),
+  select: vi.fn(),
+  checkbox: vi.fn(),
+  search: vi.fn(),
+}));
 
 const root = import.meta.dirname;
 const invites = "/admin/invites";
