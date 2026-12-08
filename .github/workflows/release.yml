@@ -2,6 +2,12 @@ name: release
 on:
   pull_request:
     types: [closed]
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: The integration branch to rebuild
+        required: true
+        type: string
 concurrency:
   group: release
   cancel-in-progress: false
@@ -10,14 +16,19 @@ permissions:
   packages: write
 jobs:
   release:
-    if: github.event.pull_request.merged && github.base_ref != 'main'
+    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.merged && github.base_ref != 'main')
     runs-on: ubuntu-latest
-    env:
-      SHA: ${{ github.event.pull_request.merge_commit_sha }}
     steps:
+      - name: Not main
+        if: github.event_name == 'workflow_dispatch' && inputs.branch == 'main'
+        run: |
+          echo "::error::main is never released: give an integration branch"
+          exit 1
       - uses: actions/checkout@v7
         with:
-          ref: ${{ github.event.pull_request.merge_commit_sha }}
+          ref: ${{ github.event.pull_request.merge_commit_sha || inputs.branch }}
+      - name: Commit
+        run: echo "SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
@@ -51,8 +62,14 @@ jobs:
           REASON: ${{ steps.next.outputs.reason }}
           PR: ${{ github.event.pull_request.number }}
           TITLE: ${{ github.event.pull_request.title }}
+          BRANCH: ${{ inputs.branch }}
         run: |
+          if [ -n "$PR" ]; then
+            notes="#$PR $TITLE ($BUMP: $REASON)"
+          else
+            notes="Rebuild of $BRANCH at $SHA ($BUMP: $REASON)"
+          fi
           gh release create "v$VERSION" oclif.manifest.json package.json \
             --target "$SHA" \
             --title "v$VERSION" \
-            --notes "#$PR $TITLE ($BUMP: $REASON)"
+            --notes "$notes"
