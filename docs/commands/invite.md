@@ -53,18 +53,18 @@ The flags are checked before anything is sent, against the admin client's schema
 product key; nothing is sent. `--email` left out is `--email: required`, and a blank `--language` is
 `--language: must be pt or en`, as the API would answer.
 
-Found by the tool, before sending (exit 2):
+Found by the tool, before sending, as `cli.flag.invalid` (exit 2):
 
-| Code | Flag | Sentence |
-|---|---|---|
-| `email.required` | `--email` | required |
-| `email.too_long` | `--email` | over 254 characters |
-| `email.invalid` | `--email` | not a valid address |
-| `identity.person.name.too_long` | `--owner-name` | over 80 characters |
-| `language.invalid` | `--language` | must be pt or en |
-| `account.name.too_long` | `--account-name` | over 80 characters |
-| `account.product.required` | `--products` | a product's key can't be blank |
-| `account.product.invalid` | `--products` | `<product>` isn't a product |
+| Flag | Sentence |
+|---|---|
+| `--email` | `--email: required` |
+| `--email` | `--email: over 254 characters` |
+| `--email` | `--email: not a valid address` |
+| `--owner-name` | `--owner-name: over 80 characters` |
+| `--language` | `--language: must be pt or en` |
+| `--account-name` | `--account-name: over 80 characters` |
+| `--products` | `--products: a product's key can't be blank` |
+| `--products` | `--products: <product> isn't a product` |
 
 From the API only (exit 1), since only it knows whether the person or the account is new, or whether
 another invite is running:
