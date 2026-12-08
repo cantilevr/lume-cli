@@ -22,9 +22,11 @@ runs:
         GH_TOKEN: ${{ github.token }}
       run: |
         tag=$(gh release view --json tagName -q .tagName 2>/dev/null || true)
-        if [ -n "$tag" ]; then
+        compared=$(git describe --tags --match 'v*' --abbrev=0 HEAD 2>/dev/null || echo "$tag")
+        if [ -n "$compared" ]; then
+          echo "Compared with $compared"
           mkdir -p "$RUNNER_TEMP/latest"
-          gh release download "$tag" --pattern oclif.manifest.json --pattern package.json --dir "$RUNNER_TEMP/latest"
+          gh release download "$compared" --pattern oclif.manifest.json --pattern package.json --dir "$RUNNER_TEMP/latest"
         fi
         echo "tag=$tag" >> "$GITHUB_OUTPUT"
     - name: Next version
