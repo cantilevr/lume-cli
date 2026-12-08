@@ -123,15 +123,18 @@ describe("lume invite", () => {
       expect(received[0]?.body).toEqual({ person: { email: "ana@casa.pt", language: "en" } });
     });
 
-    it("sends a blank --language as typed", async () => {
+    it("sends a spaced language and spaced product keys trimmed", async () => {
       // given
       api.use(answer("post", invites, invited()));
 
       // when
-      await run(["--email", "ana@casa.pt", "--language", ""]);
+      await run(["--email", "ana@casa.pt", "--language", " en ", "--products", "cellar, menu"]);
 
       // then
-      expect(received[0]?.body).toEqual({ person: { email: "ana@casa.pt", language: "" } });
+      expect(received[0]?.body).toEqual({
+        person: { email: "ana@casa.pt", language: "en" },
+        account: { products: ["cellar", "menu"] },
+      });
     });
 
     it("shows the doc's examples in its help", () => {
@@ -157,78 +160,148 @@ describe("lume invite", () => {
     });
   });
 
-  describe("sent as typed", () => {
-    it("sends a language and products the API will refuse, and prints its sentences", async () => {
-      // given
-      api.use(
-        refuse("post", invites, 422, "request.invalid", [
-          { field: "person.language", code: "language.invalid" },
-          {
-            field: "account.products[1]",
-            code: "account.product.invalid",
-            params: { product: "billing" },
-          },
-        ]),
-      );
-
-      // when
-      const { stderr, error } = await run([
-        "--email",
-        "ana@casa.pt",
-        "--language",
-        "fr",
-        "--products",
-        "cellar,billing",
-      ]);
-
-      // then
-      expect(received[0]?.body).toEqual({
-        person: { email: "ana@casa.pt", language: "fr" },
-        account: { products: ["cellar", "billing"] },
-      });
-      expect(withoutAddress(stderr)).toBe(
-        "--language: must be pt or en\n--products: billing isn't a product\nTrace: 4bf92f3577b34da6a3ce929d0e0e4736\n",
-      );
-      expect(error?.oclif?.exit).toBe(1);
+  describe("checked before sending", () => {
+    beforeEach(() => {
+      api.use(answer("post", invites, invited()));
     });
 
-    it("sends no --email as blank, when it doesn't ask", async () => {
-      // given
-      api.use(
-        refuse("post", invites, 422, "request.invalid", [
-          { field: "person.email", code: "email.required" },
-        ]),
-      );
+    it.each([
+      {
+        bad: "an invalid email",
+        argv: ["--email", "not-an-address"],
+        line: "--email: not a valid address",
+      },
+      {
+        bad: "an email over 254 characters",
+        argv: ["--email", `${"a".repeat(250)}@casa.pt`],
+        line: "--email: over 254 characters",
+      },
+      {
+        bad: "an owner's name over 80 characters",
+        argv: ["--email", "ana@casa.pt", "--owner-name", "a".repeat(81)],
+        line: "--owner-name: over 80 characters",
+      },
+      {
+        bad: "an account name over 80 characters",
+        argv: ["--email", "ana@casa.pt", "--account-name", "a".repeat(81)],
+        line: "--account-name: over 80 characters",
+      },
+      {
+        bad: "an unknown language",
+        argv: ["--email", "ana@casa.pt", "--language", "fr"],
+        line: "--language: must be pt or en",
+      },
+      {
+        bad: "a blank language",
+        argv: ["--email", "ana@casa.pt", "--language", ""],
+        line: "--language: must be pt or en",
+      },
+      {
+        bad: "an unknown product key",
+        argv: ["--email", "ana@casa.pt", "--products", "cellar,billing"],
+        line: "--products: billing isn't a product",
+      },
+      {
+        bad: "a blank product key",
+        argv: ["--email", "ana@casa.pt", "--products", "cellar,,menu"],
+        line: "--products: a product's key can't be blank",
+      },
+    ])("exits 2 for $bad with its sentence, and sends nothing", async ({ argv, line }) => {
+      // when
+      const { stdout, stderr, error } = await run(argv);
 
+      // then
+      expect(withoutAddress(stderr)).toBe(`${line}\n`);
+      expect(stdout).toBe("");
+      expect(error?.oclif?.exit).toBe(2);
+      expect(received).toEqual([]);
+    });
+
+    it("gives a single line for an email both malformed and over 254 characters", async () => {
+      // when
+      const { stderr, error } = await run(["--email", "a".repeat(260)]);
+
+      // then
+      expect(withoutAddress(stderr)).toBe("--email: not a valid address\n");
+      expect(error?.oclif?.exit).toBe(2);
+      expect(received).toEqual([]);
+    });
+
+    it("exits 2 with no --email, when it doesn't ask", async () => {
       // when
       const { stderr, error } = await run(["--products", "cellar"]);
 
       // then
-      expect(received[0]?.body).toEqual({
-        person: { email: "" },
-        account: { products: ["cellar"] },
+      expect(withoutAddress(stderr)).toBe("--email: required\n");
+      expect(error?.oclif?.exit).toBe(2);
+      expect(received).toEqual([]);
+    });
+
+    it("gives a line for each bad flag, in the flags' order, and one for each bad product", async () => {
+      // when
+      const { stderr } = await run([
+        "--products",
+        "billing,cellar,stock2",
+        "--language",
+        "fr",
+        "--email",
+        "not-an-address",
+        "--owner-name",
+        "a".repeat(81),
+        "--account-name",
+        "a".repeat(81),
+      ]);
+
+      // then
+      expect(withoutAddress(stderr)).toBe(
+        [
+          "--email: not a valid address",
+          "--owner-name: over 80 characters",
+          "--language: must be pt or en",
+          "--account-name: over 80 characters",
+          "--products: billing isn't a product",
+          "--products: stock2 isn't a product",
+          "",
+        ].join("\n"),
+      );
+      expect(received).toEqual([]);
+    });
+
+    it("writes the problem to stderr with --json", async () => {
+      // when
+      const { stdout, stderr, error } = await run([
+        "--email",
+        "ana@casa.pt",
+        "--language",
+        "fr",
+        "--json",
+      ]);
+
+      // then
+      expect(stdout).toBe("");
+      expect(JSON.parse(withoutAddress(stderr))).toEqual({
+        code: "cli.flag.invalid",
+        title: "--language: must be pt or en",
       });
-      expect(withoutAddress(stderr)).toContain("--email: required\n");
-      expect(error?.oclif?.exit).toBe(1);
+      expect(error?.oclif?.exit).toBe(2);
+      expect(received).toEqual([]);
     });
 
     it("never asks with no flags when its input isn't a terminal", async () => {
       // given
       atTerminal(false, true);
-      api.use(answer("post", invites, invited()));
 
       // when
-      await run([]);
+      const { stderr } = await run([]);
 
       // then
       expect(input).not.toHaveBeenCalled();
-      expect(received[0]?.body).toEqual({ person: { email: "" } });
+      expect(withoutAddress(stderr)).toBe("--email: required\n");
     });
 
     it("never asks with no flags when stderr isn't a terminal", async () => {
       // given
       atTerminal(true, false);
-      api.use(answer("post", invites, invited()));
 
       // when
       await run([]);
@@ -240,22 +313,17 @@ describe("lume invite", () => {
     it("never asks under --json", async () => {
       // given
       atTerminal(true);
-      api.use(
-        refuse("post", invites, 422, "request.invalid", [
-          { field: "person.email", code: "email.required" },
-        ]),
-      );
 
       // when
       const { stderr, error } = await run(["--json"]);
 
       // then
       expect(input).not.toHaveBeenCalled();
-      expect(JSON.parse(withoutAddress(stderr))).toMatchObject({
-        code: "request.invalid",
-        errors: [{ field: "person.email", code: "email.required" }],
+      expect(JSON.parse(withoutAddress(stderr))).toEqual({
+        code: "cli.flag.invalid",
+        title: "--email: required",
       });
-      expect(error?.oclif?.exit).toBe(1);
+      expect(error?.oclif?.exit).toBe(2);
     });
   });
 
@@ -279,6 +347,28 @@ describe("lume invite", () => {
       // then
       expect(withoutAddress(stderr)).toBe(
         "--owner-name: required, since this person is new to lume\n--products: x isn't a product\nTrace: 4bf92f3577b34da6a3ce929d0e0e4736\n",
+      );
+      expect(error?.oclif?.exit).toBe(1);
+    });
+
+    it("leaves a name needed for a new person or account to the API, with its sentence", async () => {
+      // given
+      api.use(
+        refuse("post", invites, 422, "request.invalid", [
+          { field: "account.name", code: "account.name.required" },
+        ]),
+      );
+
+      // when
+      const { stderr, error } = await run(["--email", "ana@casa.pt", "--products", "cellar"]);
+
+      // then
+      expect(received[0]?.body).toEqual({
+        person: { email: "ana@casa.pt" },
+        account: { products: ["cellar"] },
+      });
+      expect(withoutAddress(stderr)).toBe(
+        "--account-name: required, since this email owns no account yet\nTrace: 4bf92f3577b34da6a3ce929d0e0e4736\n",
       );
       expect(error?.oclif?.exit).toBe(1);
     });
