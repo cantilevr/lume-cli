@@ -10,6 +10,9 @@ After cloning, run `git config core.hooksPath .githooks` once, so commitlint che
 message, and `pnpm install`. Don't keep an `oclif.manifest.json`: only CI writes it, and a local one
 hides every command added since.
 
+The `@cantilevr` packages come from GitHub Packages: `.npmrc` names the registry, and a token with
+`read:packages` goes in your own `~/.npmrc` as `//npm.pkg.github.com/:_authToken=<token>`.
+
 Installing the tool (`npm i -g @cantilevr/lume-cli`) needs a token with `read:packages` in your
 `.npmrc`:
 
