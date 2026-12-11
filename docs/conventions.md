@@ -21,6 +21,7 @@ The tools, the rules lint enforces, CI and Renovate. What every lume repo follow
 | Named exports only, except where the framework needs a default: oclif's commands export `default` | `import/no-default-export`, with those exceptions |
 | `type`, never `interface`; no `enum`, a union of strings instead; no `any`; no `!` | typescript-eslint; `no-restricted-syntax` for `enum` |
 | A choice between several cases is a `switch` over a union, checked to be exhaustive (`default: return state satisfies never`); early returns are fine | `switch-exhaustiveness-check` |
+| No deprecated APIs: a dependency bump that deprecates one we use fails lint, so the migration comes with the upgrade | `@typescript-eslint/no-deprecated` |
 | `async` and `await`, never `.then` chains | `promise/prefer-await-to-then` |
 | A failure is never caught only to hide it; only `LumeCommand` turns errors into what's printed | `no-empty`, and review |
 | Booleans read as questions (`isSaving`, `canEdit`) | Review |
