@@ -5,7 +5,7 @@ The tools, the rules lint enforces, CI and Renovate. What every lume repo follow
 
 | Piece | Choice |
 |---|---|
-| Runtime and packages | Node 26 LTS, `26.x` in `package.json`'s `engines`, which every workflow reads through setup-node's `node-version-file`; pnpm |
+| Runtime and packages | Node 26 LTS, `26.x` in `package.json`'s `engines`, which every workflow that runs Node reads through setup-node's `node-version-file`; pnpm |
 | Language | TypeScript, `strict` |
 | Lint and format | ESLint, with typescript-eslint, and Prettier |
 | Questions at a terminal | `@inquirer/prompts` |
