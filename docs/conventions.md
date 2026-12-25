@@ -43,7 +43,7 @@ The first and the last are lume's own rules, in `eslint/lume-plugin.ts`; the fir
 
 | Workflow | Runs on | Does |
 |---|---|---|
-| `check` | Every pull request, and pushes to `main` | Build, the format check, lint, the type check and the tests; then packs the tool, installs the tarball globally and runs `lume --help` |
+| `check` | Every pull request, and pushes to `main` | Build, the format check, lint, the type check and the tests; then packs the tool, installs the tarball globally and runs `lume --help`. `.githooks/pre-commit` runs `pnpm check`, the same format check, lint, type check and tests, before every commit |
 | `commitlint` | Every pull request | Checks its commits and its title, with `commitlint.config.mjs`; `.githooks/commit-msg` runs the same locally |
 | `version` | Pull requests into an integration branch | Comments the version that merging releases |
 | `release` | A pull request merged into an integration branch, or run by hand on one | Publishes `@cantilevr/lume-cli` at that version to GitHub Packages, and creates its GitHub release with `oclif.manifest.json` and `package.json` attached. Nothing reaching `main` releases |

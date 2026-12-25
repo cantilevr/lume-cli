@@ -6,9 +6,9 @@ holds its code and its own docs, under `docs/`.
 
 ## Setup
 
-After cloning, run `git config core.hooksPath .githooks` once, so commitlint checks every commit
-message, and `pnpm install`. Don't keep an `oclif.manifest.json`: only CI writes it, and a local one
-hides every command added since.
+After cloning, run `git config core.hooksPath .githooks` once, so `pnpm check` (format, lint, types and
+tests) runs before every commit and commitlint checks its message, and `pnpm install`. Don't keep an
+`oclif.manifest.json`: only CI writes it, and a local one hides every command added since.
 
 The `@cantilevr` packages come from GitHub Packages: `.npmrc` names the registry, and a token with
 `read:packages` goes in your own `~/.npmrc` as `//npm.pkg.github.com/:_authToken=<token>`.
