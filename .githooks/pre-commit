@@ -1,2 +1,2 @@
 #!/usr/bin/env bash
-exec pnpm check
+exec pnpm --config.verify-deps-before-run=error check
